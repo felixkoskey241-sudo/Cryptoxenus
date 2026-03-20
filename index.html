@@ -1,0 +1,2460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cryptopronexus — Professional Crypto Trading Platform</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg1:#0B0E11;--bg2:#161A1E;--bg3:#1E2329;--bg4:#2B3139;
+  --text:#EAECEF;--text2:#848E9C;--text3:#5A6472;
+  --green:#0ECB81;--green2:#0B8F5F;
+  --red:#F6465D;--red2:#c92a40;
+  --yellow:#FCD535;--blue:#00d9ff;--blue2:#0099cc;
+  --orange:#F0A500;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:24px;--r-full:999px;
+  --shadow:0 8px 32px rgba(0,0,0,.6);
+}
+body{font-family:var(--font);background:linear-gradient(135deg,#0f172a,#1e293b);color:var(--text);min-height:100vh;overflow-x:hidden;}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--green),var(--green2));border-radius:2px;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.8;transform:scale(1.05)}}
+@keyframes slideIn{from{transform:translateY(-100px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes slideDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideLeft{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes pop{0%{transform:scale(.85);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes gradShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes fadeOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(20px)}}
+
+/* LAYERS */
+.layer{display:none;min-height:100vh;animation:fadeUp .4s ease-out;}
+.layer.active{display:block;}
+
+/* NAVBAR */
+.nav{position:sticky;top:0;z-index:1000;background:var(--bg2);padding:0 20px;height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bg4);backdrop-filter:blur(10px);}
+.logo{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;color:var(--green);cursor:pointer;}
+.logo-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--green),var(--green2));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.nav-right{display:flex;align-items:center;gap:8px;}
+.nav-btn{padding:8px 18px;border:none;border-radius:var(--r-sm);font-weight:600;cursor:pointer;font-size:13px;transition:all .2s;font-family:var(--font);}
+.nav-btn:active{transform:scale(.97);}
+.btn-login{background:transparent;color:var(--blue);border:2px solid var(--blue);}
+.btn-login:hover{background:rgba(0,217,255,.07);}
+.btn-signup{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;}
+.btn-signup:hover{box-shadow:0 4px 18px rgba(14,203,129,.4);transform:translateY(-1px);}
+.btn-red{background:var(--red);color:#fff;}
+.live-badge{display:flex;align-items:center;gap:5px;padding:5px 12px;background:rgba(14,203,129,.1);border:1px solid rgba(14,203,129,.2);border-radius:var(--r-full);font-size:11px;font-weight:700;color:var(--green);}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.2s infinite;}
+
+/* TOAST */
+.toast{position:fixed;top:70px;right:16px;background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;padding:14px 20px;border-radius:var(--r-md);box-shadow:var(--shadow);z-index:10000;max-width:320px;font-size:13px;font-weight:600;white-space:pre-line;line-height:1.6;display:none;}
+.toast.show{display:block;animation:slideDown .28s ease;}
+.toast-err{background:linear-gradient(135deg,var(--red),var(--red2))!important;}
+.toast-info{background:linear-gradient(135deg,var(--blue),var(--blue2))!important;}
+.toast-warn{background:linear-gradient(135deg,var(--orange),#92400E)!important;}
+
+/* MODAL */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;}
+.modal.open{display:flex;}
+.modal-box{background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--r-xl);padding:28px;max-width:460px;width:100%;box-shadow:var(--shadow);animation:pop .22s ease;}
+.modal-title{font-size:18px;font-weight:800;color:var(--green);margin-bottom:16px;}
+.modal-close{margin-top:14px;width:100%;padding:12px;border:none;border-radius:var(--r-sm);background:var(--bg3);color:var(--text);font-weight:700;cursor:pointer;font-family:var(--font);font-size:13px;}
+
+/* CONTAINER & LAYOUT */
+.wrap{max-width:1400px;margin:0 auto;padding:18px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--r-lg);padding:18px;transition:all .22s;}
+.card:hover{border-color:var(--green);}
+.card-gold{background:linear-gradient(135deg,rgba(14,203,129,.08),rgba(0,217,255,.04));border:1px solid rgba(14,203,129,.2);border-radius:var(--r-lg);padding:18px;}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,rgba(14,203,129,.1),rgba(0,217,255,.08));border:2px solid rgba(14,203,129,.3);border-radius:var(--r-xl);padding:44px 36px;margin-bottom:18px;text-align:center;}
+.hero h1{font-size:clamp(30px,5vw,52px);font-weight:900;background:linear-gradient(135deg,var(--green),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:14px;}
+.hero p{font-size:17px;color:var(--text);line-height:1.75;margin-bottom:24px;}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+.hero-btn{padding:15px 30px;border:none;border-radius:var(--r-md);font-size:17px;font-weight:700;cursor:pointer;transition:all .3s;font-family:var(--font);}
+.hero-btn-p{background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;}
+.hero-btn-p:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(14,203,129,.4);}
+.hero-btn-s{background:transparent;color:var(--blue);border:2px solid var(--blue);}
+.hero-btn-s:hover{background:rgba(0,217,255,.07);}
+
+/* STATS */
+.stat-card{background:var(--bg3);border:1px solid var(--bg4);border-radius:var(--r-md);padding:18px;text-align:center;cursor:pointer;transition:all .22s;}
+.stat-card:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:0 5px 20px rgba(14,203,129,.2);}
+.stat-ico{font-size:34px;margin-bottom:10px;}
+.stat-val{font-size:30px;font-weight:700;color:var(--green);margin-bottom:6px;}
+.stat-lbl{font-size:13px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;}
+
+/* TICKER */
+.ticker-wrap{background:var(--bg2);border-radius:var(--r-md);padding:16px;margin-bottom:16px;border:1px solid var(--bg4);overflow:hidden;}
+.ticker-title{text-align:center;color:var(--green);font-size:16px;font-weight:700;margin-bottom:13px;text-transform:uppercase;letter-spacing:1px;}
+.ticker-inner{display:flex;animation:slideLeft 90s linear infinite;white-space:nowrap;}
+.trader-chip{display:inline-flex;align-items:center;gap:10px;padding:10px 18px;background:var(--bg3);border-radius:var(--r-md);margin-right:13px;border:1px solid var(--bg4);min-width:220px;}
+.trader-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--blue));display:flex;align-items:center;justify-content:center;font-size:18px;}
+.trader-name{font-weight:600;font-size:13px;}
+.trader-profit{font-weight:800;color:var(--green);font-size:15px;}
+
+/* WINNERS GRID */
+.winner-card{background:var(--bg3);border:2px solid var(--bg4);border-radius:var(--r-lg);padding:20px;transition:all .3s;position:relative;overflow:hidden;}
+.winner-card:hover{border-color:var(--green);transform:translateY(-4px);box-shadow:0 8px 24px rgba(14,203,129,.25);}
+.winner-rank{position:absolute;top:11px;right:11px;width:34px;height:34px;background:linear-gradient(135deg,var(--yellow),#f59e0b);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#000;font-size:15px;}
+.winner-av{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--blue));display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:12px;}
+.winner-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;}
+.winner-stat{background:rgba(14,203,129,.1);padding:11px;border-radius:var(--r-sm);text-align:center;}
+.ws-lbl{font-size:10px;color:var(--text2);margin-bottom:3px;}
+.ws-val{font-size:19px;font-weight:700;color:var(--green);}
+
+/* AUTH */
+.auth-wrap{max-width:460px;margin:60px auto;padding:0 16px;}
+.auth-card{background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--r-xl);padding:36px;box-shadow:var(--shadow);}
+
+/* FORMS */
+.fg{margin-bottom:16px;position:relative;}
+.fg label{display:block;margin-bottom:6px;font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.5px;}
+.fg input,.fg select,.fg textarea{width:100%;padding:13px 15px;border:2px solid var(--bg4);border-radius:var(--r-md);background:var(--bg3);color:var(--text);font-size:15px;transition:all .2s;font-family:var(--font);}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(14,203,129,.1);}
+.fg input.err{border-color:var(--red)!important;animation:shake .4s ease;}
+.pw-wrap{position:relative;}
+.pw-wrap input{padding-right:46px;}
+.pw-eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text2);font-size:17px;padding:4px;transition:color .2s;}
+.pw-eye:hover{color:var(--green);}
+.alert{padding:11px 14px;border-radius:var(--r-sm);margin-bottom:14px;font-size:13px;display:none;}
+.alert.show{display:block;}
+.alert-ok{background:rgba(14,203,129,.08);border:1px solid rgba(14,203,129,.25);color:var(--green);}
+.alert-err{background:rgba(246,70,93,.08);border:1px solid rgba(246,70,93,.25);color:var(--red);}
+.btn-submit{width:100%;padding:15px;border:none;border-radius:var(--r-md);background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;font-size:17px;font-weight:800;cursor:pointer;transition:all .3s;font-family:var(--font);box-shadow:0 0 20px rgba(14,203,129,.25);}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 6px 28px rgba(14,203,129,.45);}
+
+/* BALANCE WIDGET */
+.bal-widget{background:linear-gradient(135deg,rgba(14,203,129,.15),rgba(0,217,255,.08));border:2px solid rgba(14,203,129,.25);border-radius:var(--r-xl);padding:22px;margin-bottom:16px;}
+.acc-tabs{display:flex;gap:8px;margin-bottom:16px;}
+.acc-tab{flex:1;padding:11px;border:2px solid var(--bg4);border-radius:var(--r-sm);background:var(--bg3);color:var(--text2);cursor:pointer;transition:all .2s;font-weight:700;font-size:13px;font-family:var(--font);text-align:center;}
+.acc-tab.on{border-color:var(--green);background:rgba(14,203,129,.12);color:var(--green);}
+.bal-lbl{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:1.2px;text-align:center;margin-bottom:5px;}
+.bal-amt{font-size:clamp(32px,7vw,52px);font-weight:900;color:var(--green);text-align:center;text-shadow:0 0 24px rgba(14,203,129,.3);line-height:1;margin-bottom:16px;}
+.bal-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.bal-cell{background:rgba(0,0,0,.25);border-radius:var(--r-sm);padding:10px;text-align:center;}
+.bc-lbl{font-size:9px;color:var(--text2);margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px;}
+.bc-val{font-size:15px;font-weight:700;}
+
+/* ACTION GRID */
+.act-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px;}
+.act-btn{padding:18px 10px;border:none;border-radius:var(--r-md);font-size:14px;font-weight:700;cursor:pointer;transition:all .22s;font-family:var(--font);text-align:center;}
+.act-btn:hover{transform:translateY(-2px);box-shadow:0 6px 22px rgba(0,0,0,.4);}
+
+/* BANNERS */
+.pending-banner{background:linear-gradient(135deg,rgba(240,165,0,.12),rgba(14,203,129,.06));border:2px solid rgba(240,165,0,.35);border-radius:var(--r-lg);padding:18px;margin-bottom:16px;display:none;}
+.pending-banner.show{display:block;animation:pop .3s ease;}
+.dep-required{background:linear-gradient(135deg,rgba(14,203,129,.1),rgba(240,165,0,.06));border:2px solid var(--green);border-radius:var(--r-lg);padding:18px;margin-bottom:16px;text-align:center;display:none;}
+.dep-required.show{display:block;animation:pop .3s ease;}
+
+/* DEPOSIT */
+.method-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-bottom:14px;}
+.method-btn{padding:18px 14px;border:2px solid var(--bg4);border-radius:var(--r-md);background:var(--bg3);color:var(--text);cursor:pointer;transition:all .2s;text-align:center;font-weight:700;font-size:14px;font-family:var(--font);}
+.method-btn.on{border-color:var(--green);background:rgba(14,203,129,.12);color:var(--green);}
+.method-btn:hover{border-color:var(--green);}
+.pay-details{background:rgba(14,203,129,.06);border:2px solid rgba(14,203,129,.2);border-radius:var(--r-md);padding:18px;margin:14px 0;display:none;}
+.pay-details.on{display:block;}
+.pay-info{background:rgba(0,0,0,.28);padding:14px;border-radius:var(--r-sm);margin:10px 0;}
+.pay-val{font-size:16px;font-weight:700;color:var(--green);font-family:'Monaco','Courier New',monospace;word-break:break-all;}
+.copy-btn{width:100%;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;padding:11px;border-radius:var(--r-sm);font-weight:700;cursor:pointer;margin-top:8px;transition:all .2s;font-family:var(--font);}
+.copy-btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(0,217,255,.35);}
+.how-steps{background:rgba(14,203,129,.05);border-left:4px solid var(--green);padding:14px;border-radius:var(--r-sm);margin-top:14px;}
+
+/* CHART */
+.chart-sec{background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--r-lg);padding:18px;margin-bottom:16px;}
+.chart-wrap{width:100%;border-radius:var(--r-sm);background:var(--bg1);overflow:hidden;position:relative;}
+.price-row{display:flex;justify-content:space-between;align-items:center;padding:15px;background:var(--bg3);border-radius:var(--r-sm);margin-bottom:14px;}
+.cur-price{font-size:30px;font-weight:900;color:var(--green);}
+.chg-pill{font-size:15px;font-weight:700;padding:7px 14px;border-radius:var(--r-sm);}
+.chg-up{background:rgba(14,203,129,.18);color:var(--green);}
+.chg-dn{background:rgba(246,70,93,.18);color:var(--red);}
+.tf-row{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap;}
+.tf-btn{padding:4px 12px;border:1px solid var(--bg4);border-radius:5px;background:transparent;color:var(--text2);font-size:11px;cursor:pointer;transition:all .14s;font-family:monospace;}
+.tf-btn.on{background:rgba(14,203,129,.12);border-color:rgba(14,203,129,.3);color:var(--green);}
+
+/* TRADE */
+.trade-layout{display:grid;grid-template-columns:1fr 320px;gap:14px;}
+.ob-card{background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--r-lg);padding:12px;}
+.ob-hd{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;font-size:9px;color:var(--text3);margin-bottom:4px;padding:0 2px;text-transform:uppercase;letter-spacing:.4px;}
+.ob-row{display:grid;grid-template-columns:1fr 1fr 1fr;padding:3px 2px;border-radius:4px;font-size:10px;font-family:monospace;position:relative;}
+.ob-fill{position:absolute;top:0;bottom:0;right:0;border-radius:4px;opacity:.11;z-index:0;}
+.ob-ask .ob-fill{background:var(--red);}
+.ob-bid .ob-fill{background:var(--green);}
+.ob-ask .ob-px{color:var(--red);}
+.ob-bid .ob-px{color:var(--green);}
+.ob-row>*{position:relative;z-index:1;}
+.ob-qty{text-align:right;color:var(--text2);}
+.ob-tot{text-align:right;color:var(--text3);}
+.ob-spread{text-align:center;font-size:10px;color:var(--text2);padding:4px 0;border-top:1px solid var(--bg4);border-bottom:1px solid var(--bg4);margin:2px 0;font-family:monospace;}
+.ob-spread em{color:var(--yellow);font-style:normal;font-weight:700;}
+.bs-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:12px;}
+.bs-tab{padding:11px;border:2px solid var(--bg4);border-radius:var(--r-sm);font-weight:700;cursor:pointer;font-size:13px;font-family:var(--font);transition:all .2s;text-align:center;}
+.bs-tab.buy{color:var(--green);}
+.bs-tab.sell{color:var(--red);}
+.bs-tab.buy.on{background:var(--green);color:#000;border-color:var(--green);}
+.bs-tab.sell.on{background:var(--red);color:#fff;border-color:var(--red);}
+.inp-wrap{position:relative;margin-bottom:9px;}
+.inp-wrap input{width:100%;padding:10px 48px 10px 12px;border:2px solid var(--bg4);border-radius:var(--r-sm);background:var(--bg3);color:var(--text);font-size:13px;font-family:monospace;}
+.inp-wrap input:focus{outline:none;border-color:var(--green);}
+.inp-unit{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--text2);font-family:monospace;}
+.exec-btn{width:100%;padding:14px;border:none;border-radius:var(--r-sm);font-size:14px;font-weight:700;cursor:pointer;transition:all .22s;font-family:var(--font);}
+.exec-buy{background:var(--green);color:#000;}
+.exec-sell{background:var(--red);color:#fff;}
+.pct-row{display:flex;gap:4px;margin-bottom:10px;}
+.pct-btn{flex:1;padding:5px;border:1px solid var(--bg4);border-radius:5px;background:transparent;color:var(--text2);font-size:10px;cursor:pointer;transition:all .14s;font-family:var(--font);font-weight:600;}
+.pct-btn:hover{border-color:var(--green);color:var(--green);}
+.lev-row{display:flex;align-items:center;gap:8px;padding:8px 11px;background:var(--bg1);border-radius:var(--r-sm);margin-bottom:9px;}
+.lev-lbl{font-size:11px;color:var(--text2);white-space:nowrap;font-weight:600;}
+.lev-slider{flex:1;-webkit-appearance:none;height:3px;border-radius:2px;background:var(--bg4);outline:none;}
+.lev-slider::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--green);cursor:pointer;}
+.lev-val{font-size:12px;font-weight:700;color:var(--green);font-family:monospace;min-width:30px;text-align:right;}
+
+/* BOT CARDS */
+.bot-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;}
+.bot-card{background:var(--bg3);border:2px solid var(--bg4);border-radius:var(--r-lg);padding:22px;transition:all .22s;cursor:pointer;}
+.bot-card:hover{border-color:var(--green);transform:translateY(-3px);box-shadow:0 8px 24px rgba(14,203,129,.2);}
+
+/* HISTORY */
+.history-item{background:var(--bg3);border-radius:var(--r-md);padding:18px;margin-bottom:11px;border:2px solid var(--bg4);}
+
+/* REFERRAL */
+.ref-box{background:rgba(14,203,129,.08);border:2px solid rgba(14,203,129,.2);border-radius:var(--r-md);padding:18px;margin-bottom:14px;}
+.ref-link{font-size:14px;font-weight:700;color:var(--green);word-break:break-all;margin-bottom:13px;font-family:monospace;}
+.share-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:9px;margin-bottom:14px;}
+.share-btn{padding:11px;border:none;border-radius:var(--r-sm);color:#fff;font-weight:700;cursor:pointer;font-family:var(--font);font-size:12px;transition:all .2s;}
+
+/* REVIEWS */
+.rev-card{background:var(--bg3);border:1px solid var(--bg4);border-radius:var(--r-md);padding:16px;margin-bottom:11px;}
+.stars{color:var(--yellow);font-size:13px;}
+
+/* WA BTN */
+.wa-wrap{position:fixed;bottom:16px;left:16px;z-index:997;}
+.wa-btn{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;padding:13px 20px;border-radius:var(--r-full);text-decoration:none;font-weight:700;box-shadow:0 4px 18px rgba(37,211,102,.35);transition:all .3s;font-size:13px;}
+.wa-btn:hover{transform:translateY(-2px);box-shadow:0 7px 28px rgba(37,211,102,.55);}
+
+/* ADMIN OVERLAY */
+.admin-overlay{position:fixed;inset:0;background:var(--bg1);z-index:5000;display:none;flex-direction:column;}
+.admin-overlay.show{display:flex;}
+.admin-nav{height:58px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;background:rgba(11,14,17,.97);border-bottom:1px solid var(--bg4);flex-shrink:0;position:relative;}
+.admin-nav::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(14,203,129,.3),transparent);}
+.admin-body{display:flex;flex:1;overflow:hidden;}
+.admin-sidebar{width:190px;background:var(--bg2);border-right:1px solid var(--bg4);padding:12px 8px;overflow-y:auto;flex-shrink:0;}
+.admin-main{flex:1;padding:16px;overflow-y:auto;}
+.sb-sec{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1.2px;padding:0 8px;margin:12px 0 4px;}
+.sb-item{display:flex;align-items:center;gap:7px;padding:8px 10px;border-radius:var(--r-sm);cursor:pointer;font-size:12px;font-weight:600;color:var(--text2);transition:all .16s;border:none;background:none;width:100%;font-family:var(--font);}
+.sb-item:hover{background:var(--bg3);color:var(--text);}
+.sb-item.on{background:rgba(14,203,129,.1);color:var(--green);border-left:2.5px solid var(--green);padding-left:7.5px;}
+.sb-badge{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:var(--red);color:#fff;font-size:9px;font-weight:800;padding:1px 5px;border-radius:var(--r-full);min-width:16px;text-align:center;}
+.sb-badge.gold{background:var(--yellow);color:#000;}
+.ap{display:none;}
+.ap.active{display:block;animation:fadeUp .25s ease;}
+.admin-stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:11px;margin-bottom:16px;}
+.as-card{background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--r-lg);padding:15px;text-align:center;transition:all .2s;}
+.as-card:hover{border-color:var(--green);transform:translateY(-2px);}
+.as-icon{font-size:24px;margin-bottom:6px;}
+.as-val{font-size:22px;font-weight:900;color:var(--green);}
+.as-lbl{font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:.6px;margin-top:3px;}
+.atbl-wrap{overflow-x:auto;border-radius:var(--r-md);border:1px solid var(--bg4);}
+.atbl{width:100%;border-collapse:collapse;font-size:11px;}
+.atbl th{padding:9px 11px;text-align:left;font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--bg4);background:var(--bg1);font-weight:700;white-space:nowrap;}
+.atbl td{padding:9px 11px;border-bottom:1px solid rgba(43,49,57,.45);vertical-align:middle;}
+.atbl tr:last-child td{border-bottom:none;}
+.atbl tr:hover td{background:rgba(255,255,255,.02);}
+.abtn{padding:5px 11px;border:none;border-radius:5px;font-size:10px;font-weight:800;cursor:pointer;font-family:var(--font);transition:all .18s;white-space:nowrap;}
+.abtn:hover{transform:translateY(-1px);}
+.abtn-credit{background:var(--green);color:#000;}
+.abtn-reject{background:rgba(246,70,93,.12);color:var(--red);border:1px solid rgba(246,70,93,.25);}
+.abtn-reject:hover{background:var(--red);color:#fff;}
+.abtn-view{background:transparent;color:var(--text2);border:1px solid var(--bg4);}
+.abtn-view:hover{color:var(--text);border-color:var(--green);}
+.abtn-wa{background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;}
+.act-row-a{display:flex;gap:4px;flex-wrap:wrap;}
+.admin-form{background:var(--bg3);border-radius:var(--r-md);padding:14px;margin-top:10px;}
+.admin-form label{display:block;margin-bottom:4px;font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;}
+.admin-form input,.admin-form select,.admin-form textarea{width:100%;padding:9px 11px;border:2px solid var(--bg4);border-radius:var(--r-sm);background:var(--bg2);color:var(--text);font-size:12px;font-family:var(--font);margin-bottom:9px;}
+.admin-form input:focus,.admin-form select:focus{outline:none;border-color:var(--green);}
+.abtn-submit{width:100%;padding:11px;border:none;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--green),var(--green2));color:#000;font-size:12px;font-weight:800;cursor:pointer;font-family:var(--font);transition:all .3s;}
+.abtn-submit:hover{box-shadow:0 4px 20px rgba(14,203,129,.4);transform:translateY(-1px);}
+.mobile-admin-tabs{display:none;gap:3px;padding:8px;background:var(--bg2);border-bottom:1px solid var(--bg4);overflow-x:auto;flex-shrink:0;}
+.mob-atab{padding:6px 12px;border:none;border-radius:var(--r-sm);background:transparent;color:var(--text2);font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap;flex-shrink:0;font-family:var(--font);}
+.mob-atab.on{background:rgba(14,203,129,.12);color:var(--green);}
+
+/* REFERRAL BANNER */
+.ref-banner{position:fixed;top:0;left:0;right:0;background:linear-gradient(135deg,var(--green),var(--green2));padding:22px;text-align:center;z-index:9999;box-shadow:0 4px 20px rgba(14,203,129,.4);animation:slideIn .5s;display:none;}
+.ref-banner.show{display:block;}
+.ref-banner-close{position:absolute;top:10px;right:18px;background:rgba(255,255,255,.2);border:none;color:#fff;font-size:22px;width:30px;height:30px;border-radius:50%;cursor:pointer;}
+.bonus-hl{display:inline-block;font-size:40px;font-weight:900;color:var(--yellow);animation:pulse 2s infinite;margin:10px 0;}
+
+/* MARKET TICKER BAR */
+.mkt-ticker{background:var(--bg2);border-bottom:1px solid var(--bg4);padding:10px 0;overflow:hidden;}
+.mkt-ticker-inner{display:flex;gap:28px;animation:slideLeft 60s linear infinite;white-space:nowrap;padding:0 20px;}
+.mkt-item{display:inline-flex;align-items:center;gap:10px;white-space:nowrap;}
+.mkt-sym{font-weight:700;font-size:13px;}
+.mkt-px{font-weight:600;font-size:13px;}
+
+/* CURRENCY CONVERTER */
+.fx-box{background:linear-gradient(135deg,rgba(14,203,129,.1),rgba(0,217,255,.08));border:2px solid rgba(14,203,129,.25);border-radius:var(--r-md);padding:18px;margin:16px 0;}
+.fx-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;background:rgba(0,0,0,.28);padding:18px;border-radius:var(--r-sm);}
+.fx-amt{font-size:28px;font-weight:900;animation:pulse 2.5s infinite;}
+.fx-rate{text-align:center;margin-top:14px;padding-top:14px;border-top:1px solid var(--bg4);}
+
+/* RESPONSIVE */
+@media(max-width:900px){.trade-layout{grid-template-columns:1fr;}.admin-sidebar{display:none;}.mobile-admin-tabs{display:flex;}}
+@media(max-width:600px){.wrap{padding:10px;}.hero{padding:30px 16px;}.g2,.g3,.g4{grid-template-columns:1fr 1fr;}.method-grid{grid-template-columns:1fr;}.nav{padding:0 10px;}.act-grid{grid-template-columns:1fr 1fr;}}
+</style>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<!-- REFERRAL SUCCESS BANNER -->
+<div class="ref-banner" id="refBanner">
+  <button class="ref-banner-close" onclick="$('refBanner').classList.remove('show')">×</button>
+  <h2 style="font-size:26px;color:#fff;margin-bottom:8px;">🎉 CONGRATULATIONS! 🎉</h2>
+  <p style="font-size:15px;color:rgba(255,255,255,.95);margin-bottom:6px;"><strong id="refBannerName">Your friend</strong> is crushing it on Cryptopronexus!</p>
+  <div class="bonus-hl">GET $25 BONUS!</div>
+  <p style="font-size:16px;color:#fff;margin-top:10px;">✅ Sign up & receive <strong>$25 instant demo bonus</strong><br>✅ 100% withdrawable after verification<br>✅ Start making profits from day one!</p>
+</div>
+
+<!-- ADMIN CREDIT MODAL -->
+<div class="modal" id="aCreditModal">
+  <div class="modal-box">
+    <div class="modal-title">💰 Credit Real Account</div>
+    <div id="aCreditInfo" style="background:var(--bg1);border-radius:var(--r-sm);padding:12px;margin-bottom:14px;font-size:12px;line-height:2;"></div>
+    <div class="admin-form">
+      <label>Credit Amount (USD)</label>
+      <input type="number" id="aCreditAmt" placeholder="e.g. 100" min="1">
+      <label>Bonus Amount (USD) — 100% Welcome Bonus</label>
+      <input type="number" id="aBonusAmt" placeholder="e.g. 100">
+      <label>Admin Note</label>
+      <input type="text" id="aCreditNote" placeholder="e.g. M-Pesa confirmed QHZ7XYZ">
+      <button class="abtn-submit" onclick="doAdminCredit()">✅ Credit Account Now</button>
+    </div>
+    <button class="modal-close" onclick="closeModal('aCreditModal')">Cancel</button>
+  </div>
+</div>
+
+<!-- ADMIN USER DETAIL MODAL -->
+<div class="modal" id="aUserModal">
+  <div class="modal-box" style="max-width:520px;">
+    <div class="modal-title" id="aUserModalTitle">👤 User Details</div>
+    <div id="aUserModalBody" style="max-height:70vh;overflow-y:auto;"></div>
+    <button class="modal-close" onclick="closeModal('aUserModal')">Close</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     WELCOME LAYER
+═══════════════════════════════ -->
+<div id="L_welcome" class="layer active">
+  <nav class="nav">
+    <div class="logo" onclick="showLayer('L_welcome')">
+      <div class="logo-icon">₿</div>
+      <span>Cryptopronexus</span>
+    </div>
+    <div class="nav-right">
+      <button class="nav-btn btn-login" onclick="showLayer('L_login')">Login</button>
+      <button class="nav-btn btn-signup" onclick="showLayer('L_signup')">Sign Up</button>
+    </div>
+  </nav>
+  <div class="mkt-ticker"><div class="mkt-ticker-inner" id="mktTickerInner"></div></div>
+  <div class="wrap">
+    <div class="hero">
+      <h1>🚀 The Future of Crypto Trading</h1>
+      <p>Join 50,000+ traders earning daily profits with AI-powered automation. Get started with a <strong>$25 signup bonus</strong> and experience professional trading today!</p>
+      <div class="hero-btns">
+        <button class="hero-btn hero-btn-p" onclick="showLayer('L_signup')">🎁 Get Started — Free $25 Bonus</button>
+        <button class="hero-btn hero-btn-s" onclick="showLayer('L_charts')">📊 View Live Charts</button>
+      </div>
+    </div>
+    <div class="ticker-wrap">
+      <div class="ticker-title">🔥 LIVE ACTIVE TRADERS — REAL-TIME PROFITS 🔥</div>
+      <div style="overflow:hidden;"><div class="ticker-inner" id="liveTicker"></div></div>
+    </div>
+    <div style="background:var(--bg2);border-radius:var(--r-lg);padding:18px;margin-bottom:16px;border:1px solid var(--bg4);">
+      <div style="color:var(--green);font-size:17px;font-weight:700;margin-bottom:14px;">🏆 Top Traders This Week</div>
+      <div class="g3" id="topWinnersGrid"></div>
+    </div>
+    <div class="g4 mb16" id="statsGrid" style="margin-bottom:16px;">
+      <div class="stat-card"><div class="stat-ico">👥</div><div class="stat-val">50K+</div><div class="stat-lbl">Active Traders</div></div>
+      <div class="stat-card"><div class="stat-ico">💰</div><div class="stat-val">$125M+</div><div class="stat-lbl">Profits Paid</div></div>
+      <div class="stat-card"><div class="stat-ico">📈</div><div class="stat-val">98.5%</div><div class="stat-lbl">Success Rate</div></div>
+      <div class="stat-card"><div class="stat-ico">⚡</div><div class="stat-val">15K+</div><div class="stat-lbl">Daily Trades</div></div>
+    </div>
+    <div class="act-grid" style="grid-template-columns:1fr 1fr;">
+      <button class="act-btn" style="background:linear-gradient(135deg,var(--yellow),#f59e0b);color:#000;" onclick="showLayer('L_reviews')">⭐ See Reviews</button>
+      <button class="act-btn" style="background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;" onclick="showLayer('L_signup')">🚀 Start Trading Free</button>
+    </div>
+  </div>
+  <div class="wa-wrap"><a href="https://wa.me/254759401893" class="wa-btn" target="_blank"><span style="font-size:26px;">💬</span><span>Support</span></a></div>
+</div>
+
+<!-- ═══════════════════════════════
+     CHARTS LAYER
+═══════════════════════════════ -->
+<div id="L_charts" class="layer">
+  <nav class="nav">
+    <div class="logo" onclick="showLayer('L_welcome')"><div class="logo-icon">₿</div><span>Cryptopronexus</span></div>
+    <div class="nav-right"><div class="live-badge"><span class="live-dot"></span>LIVE</div><button class="nav-btn btn-login" onclick="showLayer('L_welcome')">← Home</button><button class="nav-btn btn-signup" onclick="showLayer('L_signup')">Sign Up</button></div>
+  </nav>
+  <div class="wrap">
+    <div class="chart-sec">
+      <div class="price-row">
+        <div><div class="cur-price" id="pubPrice">$98,245.50</div><div style="font-size:12px;color:var(--text2);margin-top:4px;">Bitcoin / USDT</div></div>
+        <div class="chg-pill chg-up" id="pubChg">+2.45%</div>
+      </div>
+      <div class="tf-row">
+        <button class="tf-btn on" onclick="setTF('pub','1',this)">1m</button>
+        <button class="tf-btn" onclick="setTF('pub','5',this)">5m</button>
+        <button class="tf-btn" onclick="setTF('pub','15',this)">15m</button>
+        <button class="tf-btn" onclick="setTF('pub','60',this)">1H</button>
+        <button class="tf-btn" onclick="setTF('pub','240',this)">4H</button>
+        <button class="tf-btn" onclick="setTF('pub','D',this)">1D</button>
+      </div>
+      <div class="chart-wrap" style="height:380px;"><canvas id="pubChart" style="width:100%;height:100%;display:block;"></canvas></div>
+    </div>
+    <div style="text-align:center;padding:20px 0;"><button class="hero-btn hero-btn-p" onclick="showLayer('L_signup')">🚀 Sign Up & Start Trading</button></div>
+  </div>
+  <div class="wa-wrap"><a href="https://wa.me/254759401893" class="wa-btn" target="_blank"><span style="font-size:26px;">💬</span><span>Support</span></a></div>
+</div>
+
+<!-- ═══════════════════════════════
+     SIGNUP LAYER
+═══════════════════════════════ -->
+<div id="L_signup" class="layer">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="font-size:54px;margin-bottom:10px;animation:pulse 2s infinite;">💎</div>
+        <div style="font-size:30px;font-weight:900;background:linear-gradient(135deg,var(--green),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">CryptoPro</div>
+      </div>
+      <div style="background:rgba(252,213,53,.1);border:1px solid rgba(252,213,53,.2);border-radius:var(--r-sm);padding:11px;text-align:center;margin-bottom:16px;">
+        <div style="font-size:14px;font-weight:800;color:var(--yellow);">🎉 Get $25 FREE Demo Bonus on Signup!</div>
+        <div style="font-size:11px;color:var(--text2);margin-top:3px;">Practice with demo · Deposit to trade real</div>
+      </div>
+      <div id="saAlert" class="alert"></div>
+      <form onsubmit="return doSignup(event)">
+        <div class="fg"><label>Full Name</label><input type="text" id="sName" placeholder="Your full name" required></div>
+        <div class="fg"><label>Email Address</label><input type="email" id="sEmail" placeholder="your@email.com" required></div>
+        <div class="fg"><label>Phone Number</label><input type="tel" id="sPhone" placeholder="+254 712 345 678" required></div>
+        <div class="fg">
+          <label>Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="sPw" placeholder="Create strong password" required>
+            <button type="button" class="pw-eye" onclick="togglePw('sPw',this)">👁</button>
+          </div>
+        </div>
+        <div class="fg">
+          <label>Confirm Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="sPw2" placeholder="Re-enter password" required>
+            <button type="button" class="pw-eye" onclick="togglePw('sPw2',this)">👁</button>
+          </div>
+        </div>
+        <div class="fg"><label>Referral Code <span style="color:var(--text3);font-weight:400;">(Optional)</span></label><input type="text" id="sRef" placeholder="Enter referral code"></div>
+        <button type="submit" class="btn-submit">🚀 Create Account & Get $25 Bonus</button>
+      </form>
+      <div style="text-align:center;margin-top:18px;font-size:13px;color:var(--text2);">Already have an account? <a onclick="showLayer('L_login')" style="color:var(--green);cursor:pointer;font-weight:700;">Login Here</a></div>
+    </div>
+  </div>
+  <div class="wa-wrap"><a href="https://wa.me/254759401893" class="wa-btn" target="_blank"><span style="font-size:26px;">💬</span><span>Support</span></a></div>
+</div>
+
+<!-- ═══════════════════════════════
+     LOGIN LAYER
+═══════════════════════════════ -->
+<div id="L_login" class="layer">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="font-size:54px;margin-bottom:10px;">🔐</div>
+        <div style="font-size:30px;font-weight:900;background:linear-gradient(135deg,var(--green),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;">CryptoPro</div>
+      </div>
+      <div id="laAlert" class="alert"></div>
+      <form onsubmit="return doLogin(event)">
+        <div class="fg"><label>Email Address</label><input type="email" id="lEmail" placeholder="your@email.com" required></div>
+        <div class="fg">
+          <label>Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="lPw" placeholder="Your password" required>
+            <button type="button" class="pw-eye" onclick="togglePw('lPw',this)">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit">🔐 Login</button>
+      </form>
+      <div style="text-align:center;margin-top:18px;font-size:13px;color:var(--text2);">No account? <a onclick="showLayer('L_signup')" style="color:var(--green);cursor:pointer;font-weight:700;">Create Account</a></div>
+    </div>
+  </div>
+  <div class="wa-wrap"><a href="https://wa.me/254759401893" class="wa-btn" target="_blank"><span style="font-size:26px;">💬</span><span>Support</span></a></div>
+</div>
+
+<!-- ═══════════════════════════════
+     DASHBOARD LAYER
+═══════════════════════════════ -->
+<div id="L_dash" class="layer">
+  <nav class="nav">
+    <div class="logo"><div class="logo-icon">₿</div><span>Cryptopronexus</span></div>
+    <div class="nav-right">
+      <div class="live-badge"><span class="live-dot"></span>LIVE</div>
+      <button class="nav-btn btn-login" onclick="doLogout()">Logout</button>
+    </div>
+  </nav>
+  <div class="mkt-ticker"><div class="mkt-ticker-inner" id="dMktTicker"></div></div>
+  <div class="wrap">
+    <!-- Profile -->
+    <div class="card" style="margin-bottom:14px;padding:14px 18px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--blue));display:flex;align-items:center;justify-content:center;font-size:22px;">👤</div>
+          <div><div style="font-size:17px;font-weight:700;" id="dName">User</div><div style="font-size:12px;color:var(--text2);" id="dEmail">email</div></div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div style="background:rgba(0,217,255,.08);border:1px solid rgba(0,217,255,.18);border-radius:var(--r-sm);padding:6px 12px;"><div style="font-size:9px;color:var(--text2);text-transform:uppercase;">Ref Code</div><div style="font-size:12px;font-weight:700;color:var(--blue);font-family:monospace;" id="dRefCode">—</div></div>
+          <button class="nav-btn btn-login" onclick="doLogout()" style="font-size:11px;">Logout</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pending Deposit Banner -->
+    <div class="pending-banner" id="pendingBanner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div style="font-size:30px;">⏳</div>
+        <div style="flex:1;">
+          <div style="font-size:15px;font-weight:800;color:var(--orange);margin-bottom:4px;">Deposit Pending Admin Approval</div>
+          <div style="font-size:12px;color:var(--text2);line-height:1.7;" id="pendingBannerText">Your deposit request has been submitted. Admin will verify and credit your Real Account shortly.</div>
+        </div>
+        <button onclick="openAdminWAUser()" style="padding:9px 16px;border:none;border-radius:var(--r-sm);background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;font-weight:700;cursor:pointer;font-family:var(--font);font-size:12px;white-space:nowrap;">💬 Chat Admin</button>
+      </div>
+    </div>
+
+    <!-- Deposit Required Banner -->
+    <div class="dep-required" id="depRequiredBanner">
+      <div style="font-size:24px;margin-bottom:9px;">💰</div>
+      <div style="font-size:20px;font-weight:900;color:var(--green);margin-bottom:7px;">Deposit to Trade on Real Account</div>
+      <div style="font-size:13px;color:var(--text);margin-bottom:14px;line-height:1.75;">Your demo bot has been generating profits! 🎉<br>Deposit real funds and notify admin to start live trading.</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn-submit" style="max-width:180px;padding:11px 20px;" onclick="showLayer('L_deposit')">💰 Deposit Now</button>
+        <button style="padding:11px 20px;border:2px solid var(--green);background:transparent;color:var(--green);border-radius:var(--r-md);font-weight:700;cursor:pointer;font-family:var(--font);" onclick="hideDepBanner()">🎮 Continue Demo</button>
+      </div>
+    </div>
+
+    <!-- Balance Widget -->
+    <div class="bal-widget">
+      <div class="acc-tabs">
+        <button id="demoTab" class="acc-tab on" onclick="switchAcc('demo')">📊 DEMO Account</button>
+        <button id="realTab" class="acc-tab" onclick="switchAcc('real')">💎 REAL Account</button>
+      </div>
+      <div class="bal-lbl" id="balLbl">DEMO BALANCE</div>
+      <div class="bal-amt" id="balAmt">$25.00</div>
+      <div class="bal-grid">
+        <div class="bal-cell"><div class="bc-lbl">Available</div><div class="bc-val" id="balAvail">$25.00</div></div>
+        <div class="bal-cell"><div class="bc-lbl">In Trades</div><div class="bc-val">$0.00</div></div>
+        <div class="bal-cell"><div class="bc-lbl">Total Profit</div><div class="bc-val" style="color:var(--green);" id="balProfit">$0.00</div></div>
+      </div>
+    </div>
+
+    <!-- Demo hint -->
+    <div id="demoHint" style="background:rgba(252,213,53,.06);border:1px solid rgba(252,213,53,.18);border-radius:var(--r-sm);padding:10px 14px;margin-bottom:13px;font-size:13px;color:var(--text2);">
+      📊 <strong style="color:var(--yellow);">Demo Mode</strong> — Practice with $25 virtual funds. Deposit to trade real money and make withdrawable profits.
+    </div>
+
+    <!-- Action Grid -->
+    <div class="act-grid">
+      <button class="act-btn" style="background:linear-gradient(135deg,var(--yellow),#f59e0b);color:#000;" onclick="showLayer('L_trade')">⚡ Trade Now</button>
+      <button class="act-btn" style="background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;" onclick="showLayer('L_deposit')">💰 Deposit</button>
+      <button class="act-btn" style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;" onclick="showLayer('L_bots')">🤖 AI Bots</button>
+      <button class="act-btn" style="background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;" onclick="showLayer('L_history')">📜 History</button>
+      <button class="act-btn" style="background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff;" onclick="showLayer('L_withdraw')">💸 Withdraw</button>
+      <button class="act-btn" style="background:linear-gradient(135deg,#ec4899,#db2777);color:#fff;" onclick="showLayer('L_referral')">🎁 Referrals</button>
+      <button class="act-btn" style="background:linear-gradient(135deg,#06b6d4,#0891b2);color:#fff;" onclick="showLayer('L_profile')">⚙️ Profile</button>
+      <button class="act-btn" style="background:linear-gradient(135deg,#25D366,#128C7E);color:#fff;" onclick="window.open('https://wa.me/254759401893','_blank')">💬 Support</button>
+    </div>
+
+    <!-- Mini Chart -->
+    <div class="chart-sec">
+      <div style="font-size:15px;font-weight:700;color:var(--green);margin-bottom:10px;">📈 BTC/USDT Live</div>
+      <div style="font-size:21px;font-weight:700;font-family:monospace;margin-bottom:8px;" id="dashBTCPrice">—</div>
+      <div class="chart-wrap" style="height:175px;"><canvas id="dashChart" style="width:100%;height:100%;display:block;"></canvas></div>
+    </div>
+  </div>
+  <div class="wa-wrap"><a href="https://wa.me/254759401893" class="wa-btn" target="_blank"><span style="font-size:26px;">💬</span><span>Support</span></a></div>
+</div>
+
+<!-- ═══════════════════════════════
+     DEPOSIT LAYER
+═══════════════════════════════ -->
+<div id="L_deposit" class="layer">
+  <nav class="nav">
+    <div class="logo" onclick="showLayer('L_dash')"><div class="logo-icon">₿</div><span>Cryptopronexus</span></div>
+    <div class="nav-right"><button class="nav-btn btn-login" onclick="showLayer('L_dash')">← Dashboard</button></div>
+  </nav>
+  <div class="wrap">
+    <div class="hero" style="padding:36px 28px;">
+      <h1>💰 Deposit Funds</h1>
+      <p>Send payment, then notify admin via WhatsApp. Admin manually credits your Real Account within 10 minutes.</p>
+    </div>
+    <div class="chart-sec" style="max-width:580px;margin:0 auto;">
+
+      <!-- How it works -->
+      <div style="background:rgba(14,203,129,.06);border:1px solid rgba(14,203,129,.18);border-radius:var(--r-md);padding:16px;margin-bottom:18px;">
+        <div style="font-size:13px;font-weight:800;color:var(--green);margin-bottom:11px;">📋 How Deposits Work</div>
+        <div style="display:flex;align-items:flex-start;gap:11px;margin-bottom:9px;"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#000;flex-shrink:0;">1</div><div style="font-size:12px;color:var(--text2);line-height:1.7;"><strong style="color:var(--text);">Send Payment</strong> via M-Pesa, Crypto or Bank using the details below.</div></div>
+        <div style="display:flex;align-items:flex-start;gap:11px;margin-bottom:9px;"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#000;flex-shrink:0;">2</div><div style="font-size:12px;color:var(--text2);line-height:1.7;"><strong style="color:var(--text);">Notify Admin</strong> via WhatsApp with your payment proof and email.</div></div>
+        <div style="display:flex;align-items:flex-start;gap:11px;"><div style="width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green2));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#000;flex-shrink:0;">3</div><div style="font-size:12px;color:var(--text2);line-height:1.7;"><strong style="color:var(--text);">Admin Credits</strong> your Real Account within 10 minutes after verification.</div></div>
+      </div>
+
+      <!-- Welcome Bonus -->
+      <div style="background:rgba(252,213,53,.1);border:2px solid rgba(252,213,53,.3);border-radius:var(--r-md);padding:14px;margin-bottom:18px;text-align:center;">
+        <div style="font-size:21px;font-weight:900;color:var(--yellow);margin-bottom:5px;">🎉 100% WELCOME BONUS</div>
+        <div style="font-size:14px;color:var(--text);">Deposit $100 → Trade with <strong style="color:var(--yellow);">$200</strong> instantly!</div>
+      </div>
+
+      <!-- Currency Converter (injected by JS) -->
+      <div id="fxConverterBox"></div>
+
+      <form onsubmit="return doDeposit(event)">
+        <div class="fg"><label>Deposit Amount (USD)</label><input type="number" id="depAmt" min="10" placeholder="Minimum $10" required oninput="updateFXConversion()"></div>
+
+        <div class="fg">
+          <label>Select Payment Method</label>
+          <div class="method-grid">
+            <button type="button" class="method-btn" onclick="selDepMethod('mpesa-phone',this)">📱 M-Pesa<br><small style="font-size:11px;opacity:.8;">+254759401893</small></button>
+            <button type="button" class="method-btn" onclick="selDepMethod('mpesa-till',this)">🏪 M-Pesa Till<br><small style="font-size:11px;opacity:.8;">7500448</small></button>
+            <button type="button" class="method-btn" onclick="selDepMethod('bank',this)">🏦 Bank Transfer<br><small style="font-size:11px;opacity:.8;">Equity Bank</small></button>
+            <button type="button" class="method-btn" onclick="selDepMethod('crypto',this)">🪙 Crypto USDT<br><small style="font-size:11px;opacity:.8;">TRC-20</small></button>
+          </div>
+        </div>
+
+        <!-- M-Pesa Phone -->
+        <div id="dep-mpesa-phone" class="pay-details">
+          <div style="font-size:16px;font-weight:700;color:var(--green);margin-bottom:10px;text-align:center;">📱 M-Pesa Phone Number</div>
+          <div class="pay-info"><div style="font-size:11px;color:var(--text2);margin-bottom:7px;">Phone Number:</div><div class="pay-val">+254759401893</div></div>
+          <button type="button" class="copy-btn" onclick="copyText('+254759401893')">📋 Copy Phone Number</button>
+          <div class="how-steps"><div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:8px;">How to Pay:</div><ol style="font-size:12px;color:var(--text);line-height:1.9;margin-left:18px;"><li>Open M-Pesa on your phone</li><li>Select "Send Money"</li><li>Enter: <strong>+254759401893</strong></li><li>Enter amount (check converter above)</li><li>Enter your M-Pesa PIN & confirm</li><li>Submit screenshot below</li></ol></div>
+        </div>
+
+        <!-- M-Pesa Till -->
+        <div id="dep-mpesa-till" class="pay-details">
+          <div style="font-size:16px;font-weight:700;color:var(--green);margin-bottom:10px;text-align:center;">🏪 M-Pesa Till Number</div>
+          <div class="pay-info"><div style="font-size:11px;color:var(--text2);margin-bottom:7px;">Till Number:</div><div class="pay-val">7500448</div></div>
+          <button type="button" class="copy-btn" onclick="copyText('7500448')">📋 Copy Till Number</button>
+          <div class="how-steps"><div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:8px;">How to Pay:</div><ol style="font-size:12px;color:var(--text);line-height:1.9;margin-left:18px;"><li>Open M-Pesa on your phone</li><li>Select "Lipa na M-Pesa"</li><li>Select "Buy Goods and Services"</li><li>Enter Till: <strong>7500448</strong></li><li>Enter amount in KES & confirm PIN</li><li>Submit screenshot below</li></ol></div>
+        </div>
+
+        <!-- Bank -->
+        <div id="dep-bank" class="pay-details">
+          <div style="font-size:16px;font-weight:700;color:var(--green);margin-bottom:10px;text-align:center;">🏦 Equity Bank — Kenya</div>
+          <div class="pay-info">
+            <div style="margin-bottom:10px;"><div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Bank Name:</div><div style="font-size:15px;font-weight:700;">Equity Bank</div></div>
+            <div style="margin-bottom:10px;"><div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Account Name:</div><div style="font-size:15px;font-weight:700;">Felix Kiprotich Koskei</div></div>
+            <div><div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Account Number:</div><div class="pay-val">0310184912409</div></div>
+          </div>
+          <button type="button" class="copy-btn" onclick="copyText('0310184912409')">📋 Copy Account Number</button>
+        </div>
+
+        <!-- Crypto -->
+        <div id="dep-crypto" class="pay-details">
+          <div style="font-size:16px;font-weight:700;color:var(--green);margin-bottom:10px;text-align:center;">🪙 USDT TRC-20 (Tron Network)</div>
+          <div class="pay-info"><div style="font-size:11px;color:var(--text2);margin-bottom:7px;">Network: <strong style="color:var(--yellow);">TRC-20 (Tron)</strong></div><div style="font-size:11px;color:var(--text2);margin-bottom:7px;">Wallet Address:</div><div class="pay-val" style="font-size:13px;">TK4rUz6TUEd7zCWeuiX5R47pSNdPswJnAc</div></div>
+          <button type="button" class="copy-btn" onclick="copyText('TK4rUz6TUEd7zCWeuiX5R47pSNdPswJnAc')">📋 Copy Wallet Address</button>
+          <div style="background:rgba(246,70,93,.1);border:2px solid rgba(246,70,93,.25);border-radius:var(--r-md);padding:14px;margin-top:13px;"><div style="font-size:12px;font-weight:700;color:var(--red);margin-bottom:7px;">⚠️ IMPORTANT:</div><div style="font-size:12px;color:var(--text);line-height:1.65;">• Only send USDT on <strong>TRC-20 network</strong><br>• Sending on wrong network = permanent loss of funds<br>• Double-check address before sending</div></div>
+        </div>
+
+        <!-- Important Notice -->
+        <div style="background:rgba(240,165,0,.07);border:1px solid rgba(240,165,0,.22);border-radius:var(--r-sm);padding:14px;margin:16px 0;font-size:13px;line-height:1.75;">
+          ⚠️ <strong style="color:var(--orange);">Important:</strong> After submitting, <strong>WhatsApp Admin (+254 759 401 893)</strong> with your payment screenshot. Your Real Account will be credited <strong>manually by admin</strong> within 10 minutes of confirmation.
+        </div>
+
+        <div class="fg"><label>Transaction Proof (Screenshot description / TxID)</label><textarea id="depProof" rows="4" placeholder="e.g. M-Pesa Confirmation Code: QHZ7XYZABC, Amount: KES 13,000" required style="min-height:100px;resize:vertical;"></textarea></div>
+
+        <button type="submit" class="btn-submit">✅ Submit & Notify Admin via WhatsApp</button>
+      </form>
+    </div>
+  </div>
+  <div class="wa-wrap"><a href="https://wa.me/254759401893" class="wa-btn" target="_blank"><span style="font-size:26px;">💬</span><span>Admin Support</span></a></div>
+</div>
+
+<!-- ═══════════════════════════════
+     TRADING LAYER
+═══════════════════════════════ -->
+<div id="L_trade" class="layer">
+  <nav class="nav">
+    <div class="logo" onclick="showLayer('L_dash')"><div class="logo-icon">₿</div><span>Cryptopronexus</span></div>
+    <div class="nav-right"><div class="live-badge"><span class="live-dot"></span>LIVE</div><button class="nav-btn btn-login" onclick="showLayer('L_dash')">← Dashboard</button></div>
+  </nav>
+  <div class="wrap">
+    <div class="trade-layout">
+      <div>
+        <div class="chart-sec">
+          <div class="price-row">
+            <div><div class="cur-price" id="trPrice">$98,245.50</div><div style="font-size:12px;color:var(--text2);margin-top:4px;">Bitcoin / USDT</div></div>
+            <div class="chg-pill chg-up" id="trChg">+2.45%</div>
+          </div>
+          <div class="tf-row">
+            <button class="tf-btn on" onclick="setTF('tr','1',this)">1m</button>
+            <button class="tf-btn" onclick="setTF('tr','5',this)">5m</button>
+            <button class="tf-btn" onclick="setTF('tr','15',this)">15m</button>
+            <button class="tf-btn" onclick="setTF('tr','60',this)">1H</button>
+            <button class="tf-btn" onclick="setTF('tr','240',this)">4H</button>
+            <button class="tf-btn" onclick="setTF('tr','D',this)">1D</button>
+          </div>
+          <div class="chart-wrap" style="height:340px;"><canvas id="trChart" style="width:100%;height:100%;display:block;"></canvas></div>
+        </div>
+        <div class="card" style="margin-top:11px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:11px;">📋 Open Positions <span id="posCount" style="font-size:11px;color:var(--text2);">0</span></div>
+          <div id="openPos"><div style="font-size:12px;color:var(--text2);padding:6px 0;">No open positions.</div></div>
+        </div>
+        <div class="card" style="margin-top:11px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:11px;">📜 Recent Trades</div>
+          <div id="recentTrades" style="max-height:220px;overflow-y:auto;font-size:11px;"></div>
+        </div>
+      </div>
+      <div>
+        <div class="ob-card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;"><div style="font-size:10px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:1px;">📖 Order Book</div><span style="color:var(--green);font-size:11px;font-family:monospace;font-weight:600;">BTC/USDT</span></div>
+          <div class="ob-hd"><div>Price</div><div style="text-align:right;">Qty</div><div style="text-align:right;">Total</div></div>
+          <div id="trAsks"></div>
+          <div class="ob-spread" id="trSpread">Spread — <em>—</em></div>
+          <div id="trBids"></div>
+        </div>
+        <div style="background:var(--bg2);border:1px solid var(--bg4);border-radius:var(--r-lg);padding:14px;margin-top:11px;">
+          <div class="bs-tabs">
+            <button class="bs-tab buy on" id="buyTab" onclick="setBS('buy')">▲ BUY / LONG</button>
+            <button class="bs-tab sell" id="sellTab" onclick="setBS('sell')">▼ SELL / SHORT</button>
+          </div>
+          <div class="lev-row">
+            <span class="lev-lbl">Leverage</span>
+            <input type="range" class="lev-slider" id="levSlider" min="1" max="100" value="10" oninput="setLev(this.value)">
+            <span class="lev-val" id="levVal">10x</span>
+          </div>
+          <div class="inp-wrap"><input type="number" id="trAmt" value="10" placeholder="Amount (USD)" oninput="updateTradeCalc()"><span class="inp-unit">USD</span></div>
+          <div class="pct-row">
+            <button class="pct-btn" onclick="setTradePct(25)">25%</button>
+            <button class="pct-btn" onclick="setTradePct(50)">50%</button>
+            <button class="pct-btn" onclick="setTradePct(75)">75%</button>
+            <button class="pct-btn" onclick="setTradePct(100)">100%</button>
+          </div>
+          <div style="background:rgba(14,203,129,.08);border:1px solid rgba(14,203,129,.15);border-radius:var(--r-sm);padding:10px;margin-bottom:10px;font-size:11px;font-family:monospace;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="color:var(--text2);">Position Size:</span><span id="posSize">$0.00</span></div>
+            <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="color:var(--text2);">Entry Price:</span><span id="entryPx">$0.00</span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="color:var(--text2);">Available:</span><span id="trAvail">$0.00</span></div>
+          </div>
+          <button class="exec-btn exec-buy" id="execBtn" onclick="execTrade()">▲ BUY BTC/USDT</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wa-wrap"><a href="https://wa.me/254759401893" class="wa-btn" target="_blank"><span style="font-size:26px;">💬</span><span>Support</span></a></div>
+</div>
+
+<!-- ═══════════════════════════════
+     AI BOTS LAYER
+═══════════════════════════════ -->
+<div id="L_bots" class="layer">
+  <nav class="nav">
+    <div class="logo" onclick="showLayer('L_dash')"><div class="logo-icon">₿</div><span>Cryptopronexus</span></div>
+    <div class="nav-right"><div class="live-badge"><span class="live-dot"></span>BOT ENGINE</div><button class="nav-btn btn-login" onclick="showLayer('L_dash')">← Dashboard</button></div>
+  </nav>
+  <div class="wrap">
+    <div class="hero" style="padding:32px 22px;">
+      <h1>🤖 AI Trading Bots</h1>
+      <p>Automated 24/7 strategies powered by machine learning. <strong style="color:var(--green);">Demo: 75% win rate.</strong> Deposit real funds to trade live.</p>
+    </div>
+    <div id="botModeBox" style="border-radius:var(--r-md);padding:12px 16px;margin-bottom:13px;font-size:13px;font-weight:600;text-align:center;"></div>
+    <div id="noFundsBox" style="display:none;background:rgba(246,70,93,.06);border:2px solid rgba(246,70,93,.22);border-radius:var(--r-lg);padding:20px;margin-bottom:13px;text-align:center;">
+      <div style="font-size:22px;margin-bottom:9px;">🚫</div>
+      <div style="font-size:16px;font-weight:800;color:var(--red);margin-bottom:8px;">No Real Funds Available</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:14px;line-height:1.75;">Your Real Account is <strong style="color:var(--red);">$0.00</strong>.<br>Deposit funds and wait for admin to credit before running a live bot.</div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button onclick="showLayer('L_deposit')" style="padding:10px 20px;border:none;border-radius:var(--r-sm);background:linear-gradient(135deg,var(--green),var(--green2));color:#000;font-weight:700;cursor:pointer;font-family:var(--font);">💰 Deposit Funds</button>
+        <button onclick="switchAcc('demo');showLayer('L_bots');" style="padding:10px 20px;border:2px solid var(--green);background:transparent;color:var(--green);border-radius:var(--r-sm);font-weight:700;cursor:pointer;font-family:var(--font);">🎮 Use Demo</button>
+      </div>
+    </div>
+    <div class="card-gold" id="botWidget" style="display:none;text-align:center;margin-bottom:14px;">
+      <div style="display:inline-flex;align-items:center;gap:8px;margin-bottom:13px;">
+        <div style="width:11px;height:11px;border:2px solid rgba(14,203,129,.2);border-top-color:var(--green);border-radius:50%;animation:spin 1s linear infinite;"></div>
+        <strong style="color:var(--green);font-size:13px;" id="botWidgetName">Bot Running</strong>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div style="background:rgba(0,0,0,.22);border-radius:var(--r-sm);padding:9px;"><div style="font-size:9px;color:var(--text2);margin-bottom:2px;text-transform:uppercase;">Trades</div><div style="font-size:15px;font-weight:700;font-family:monospace;" id="botTrades">0</div></div>
+        <div style="background:rgba(0,0,0,.22);border-radius:var(--r-sm);padding:9px;"><div style="font-size:9px;color:var(--text2);margin-bottom:2px;text-transform:uppercase;">Win Rate</div><div style="font-size:15px;font-weight:700;font-family:monospace;color:var(--green);" id="botWR">0%</div></div>
+        <div style="background:rgba(0,0,0,.22);border-radius:var(--r-sm);padding:9px;"><div style="font-size:9px;color:var(--text2);margin-bottom:2px;text-transform:uppercase;">Bot P/L</div><div style="font-size:15px;font-weight:700;font-family:monospace;color:var(--green);" id="botPL">$0.00</div></div>
+      </div>
+    </div>
+    <div class="bot-grid" id="botCards"></div>
+    <div style="text-align:center;margin:16px 0;">
+      <button id="botToggleBtn" class="btn-submit" onclick="toggleBot()" style="max-width:320px;font-size:15px;">🚀 START BOT TRADING</button>
+    </div>
+    <div class="card" id="botTradesCard" style="display:none;">
+      <div style="font-size:13px;font-weight:700;margin-bottom:11px;" id="botTradesTitle">🔴 Live Bot Trades</div>
+      <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:11px;font-family:monospace;"><thead><tr style="color:var(--text3);font-size:9px;text-transform:uppercase;border-bottom:1px solid var(--bg4);"><th style="padding:6px 8px;text-align:left;">Time</th><th style="padding:6px 8px;">Pair</th><th style="padding:6px 8px;">Side</th><th style="padding:6px 8px;">Entry</th><th style="padding:6px 8px;">Exit</th><th style="padding:6px 8px;">P/L</th><th style="padding:6px 8px;">Result</th><th style="padding:6px 8px;">Mode</th></tr></thead><tbody id="botTradeBody"></tbody></table></div>
+    </div>
+  </div>
+  <div class="wa-wrap"><a href="https://wa.me/254759401893" class="wa-btn" target="_blank"><span style="font-size:26px;">💬</span><span>Support</span></a></div>
+</div>
+
+<!-- ═══════════════════════════════
+     HISTORY LAYER
+═══════════════════════════════ -->
+<div id="L_history" class="layer">
+  <nav class="nav">
+    <div class="logo" onclick="showLayer('L_dash')"><div class="logo-icon">₿</div><span>Cryptopronexus</span></div>
+    <div class="nav-right"><button class="nav-btn btn-login" onclick="showLayer('L_dash')">← Dashboard</button></div>
+  </nav>
+  <div class="wrap">
+    <div class="hero" style="padding:32px 22px;"><h1>📜 Trade History</h1><p>All your trading activity and performance</p></div>
+    <div class="chart-sec"><div id="historyList"></div></div>
+  </div>
+  <div class="wa-wrap"><a href="https://wa.me/254759401893" class="wa-btn" target="_blank"><span style="font-size:26px;">💬</span><span>Support</span></a></div>
+</div>
+
+<!-- ═══════════════════════════════
+     WITHDRAWAL LAYER
+═══════════════════════════════ -->
+<div id="L_withdraw" class="layer">
+  <nav class="nav">
+    <div class="logo" onclick="showLayer('L_dash')"><div class="logo-icon">₿</div><span>Cryptopronexus</span></div>
+    <div class="nav-right"><button class="nav-btn btn-login" onclick="showLayer('L_dash')">← Dashboard</button></div>
+  </nav>
+  <div class="wrap">
+    <div class="hero" style="padding:32px 22px;"><h1>💸 Withdraw Funds</h1><p>Withdrawals from Real Account only. Processing: 5–30 minutes.</p></div>
+    <div class="chart-sec" style="max-width:560px;margin:0 auto;">
+      <div style="background:rgba(14,203,129,.08);border:2px solid rgba(14,203,129,.2);border-radius:var(--r-md);padding:16px;margin-bottom:16px;text-align:center;">
+        <div style="font-size:14px;color:var(--text2);margin-bottom:5px;">Real Account Balance (Withdrawable)</div>
+        <div style="font-size:38px;font-weight:900;color:var(--green);" id="wdBal">$0.00</div>
+      </div>
+      <form onsubmit="return doWithdraw(event)">
+        <div class="fg"><label>Amount (USD)</label><input type="number" id="wdAmt" min="50" placeholder="Minimum $50" required></div>
+        <div class="fg">
+          <label>Withdrawal Method</label>
+          <div class="method-grid">
+            <button type="button" class="method-btn" onclick="selWdMethod('mpesa',this)">📱 M-Pesa</button>
+            <button type="button" class="method-btn" onclick="selWdMethod('bank',this)">🏦 Bank Transfer</button>
+            <button type="button" class="method-btn" onclick="selWdMethod('crypto',this)">🪙 Crypto USDT</button>
+          </div>
+        </div>
+        <div id="wd-mpesa" class="pay-details"><div class="fg"><label>M-Pesa Phone</label><input type="tel" id="wdMpesa" placeholder="+254 712 345 678"></div></div>
+        <div id="wd-bank" class="pay-details"><div class="fg"><label>Bank Name</label><input type="text" id="wdBankName" placeholder="e.g. Equity Bank"></div><div class="fg"><label>Account Number</label><input type="text" id="wdBankAcc" placeholder="Account number"></div><div class="fg"><label>Account Name</label><input type="text" id="wdBankAccName" placeholder="Account holder name"></div></div>
+        <div id="wd-crypto" class="pay-details"><div class="fg"><label>USDT Wallet (TRC-20)</label><input type="text" id="wdCrypto" placeholder="Your TRC-20 USDT address"></div><div style="background:rgba(246,70,93,.1);border:2px solid rgba(246,70,93,.22);border-radius:var(--r-md);padding:13px;font-size:12px;color:var(--text);line-height:1.65;">⚠️ Only provide TRC-20 network address. Wrong network = permanent loss.</div></div>
+        <div style="background:rgba(14,203,129,.08);border:2px solid rgba(14,203,129,.2);border-radius:var(--r-md);padding:16px;margin:16px 0;font-size:13px;line-height:1.8;color:var(--text);">
+          • Processing Time: 5–30 minutes<br>
+          • Fee: 2% (deducted from amount)<br>
+          • Confirmation via SMS/Email<br>
+          • Contact support if delayed beyond 30 minutes
+        </div>
+        <button type="submit" class="btn-submit">💸 REQUEST WITHDRAWAL</button>
+      </form>
+    </div>
+  </div>
+  <div class="wa-wrap"><a href="https://wa.me/254759401893" class="wa-btn" target="_blank"><span style="font-size:26px;">💬</span><span>Support</span></a></div>
+</div>
+
+<!-- ═══════════════════════════════
+     REFERRAL LAYER
+═══════════════════════════════ -->
+<div id="L_referral" class="layer">
+  <nav class="nav">
+    <div class="logo" onclick="showLayer('L_dash')"><div class="logo-icon">₿</div><span>Cryptopronexus</span></div>
+    <div class="nav-right"><button class="nav-btn btn-login" onclick="showLayer('L_dash')">← Dashboard</button></div>
+  </nav>
+  <div class="wrap">
+    <div class="hero" style="padding:32px 22px;"><h1>🎁 Referral Program</h1><p>Earn 10% commission on every deposit your referrals make — FOREVER!</p></div>
+    <div class="g4" style="margin-bottom:16px;">
+      <div class="stat-card"><div class="stat-ico">👥</div><div class="stat-val" id="refTotal">0</div><div class="stat-lbl">Total Referrals</div></div>
+      <div class="stat-card"><div class="stat-ico">💰</div><div class="stat-val" id="refEarned">$0</div><div class="stat-lbl">Total Earned</div></div>
+      <div class="stat-card"><div class="stat-ico">📊</div><div class="stat-val" id="refActive">0</div><div class="stat-lbl">Active Traders</div></div>
+      <div class="stat-card"><div class="stat-ico">📢</div><div class="stat-val" id="refShares">0</div><div class="stat-lbl">Total Shares</div></div>
+    </div>
+    <div class="chart-sec">
+      <div style="font-size:16px;font-weight:700;color:var(--green);margin-bottom:13px;text-align:center;">Your Referral Link</div>
+      <div class="ref-box">
+        <div class="ref-link" id="refLink">Loading...</div>
+        <button class="copy-btn" onclick="copyRefLink()">📋 Copy Referral Link</button>
+      </div>
+      <div style="font-size:16px;font-weight:700;color:var(--green);margin-bottom:13px;text-align:center;margin-top:20px;">Share via:</div>
+      <div class="share-grid">
+        <button class="share-btn" style="background:#25D366;" onclick="shareWA()">💬 WhatsApp</button>
+        <button class="share-btn" style="background:#0088cc;" onclick="shareTG()">✈️ Telegram</button>
+        <button class="share-btn" style="background:#1877f2;" onclick="shareFB()">📘 Facebook</button>
+        <button class="share-btn" style="background:#1da1f2;" onclick="shareTW()">🐦 Twitter</button>
+      </div>
+      <div style="background:rgba(252,213,53,.1);border:2px solid rgba(252,213,53,.25);border-radius:var(--r-md);padding:18px;margin-top:20px;">
+        <div style="font-size:17px;font-weight:700;color:var(--yellow);margin-bottom:11px;text-align:center;">💎 REFERRAL BENEFITS</div>
+        <div style="font-size:13px;color:var(--text);line-height:2;">✅ <strong>10% Commission</strong> on every deposit your referrals make<br>✅ <strong>Lifetime Earnings</strong> — earn as long as they trade<br>✅ <strong>Instant Credits</strong> — commission added immediately<br>✅ <strong>$25 Bonus</strong> for each referral that signs up<br>✅ <strong>No Limits</strong> — refer unlimited people<br>✅ <strong>Withdrawable</strong> — withdraw anytime</div>
+      </div>
+    </div>
+  </div>
+  <div class="wa-wrap"><a href="https://wa.me/254759401893" class="wa-btn" target="_blank"><span style="font-size:26px;">💬</span><span>Support</span></a></div>
+</div>
+
+<!-- ═══════════════════════════════
+     REVIEWS LAYER
+═══════════════════════════════ -->
+<div id="L_reviews" class="layer">
+  <nav class="nav">
+    <div class="logo" onclick="showLayer('L_welcome')"><div class="logo-icon">₿</div><span>Cryptopronexus</span></div>
+    <div class="nav-right"><button class="nav-btn btn-signup" onclick="showLayer('L_signup')">Sign Up Free</button></div>
+  </nav>
+  <div class="wrap">
+    <div class="hero" style="padding:32px 22px;"><h1>⭐ User Reviews</h1><p>See what our successful traders are saying about Cryptopronexus</p></div>
+    <div class="g3" id="reviewsGrid"></div>
+    <div class="act-grid" style="grid-template-columns:1fr 1fr;margin-top:16px;">
+      <button class="act-btn" style="background:linear-gradient(135deg,var(--green),var(--green2));color:#fff;" onclick="showLayer('L_signup')">🚀 Join Now</button>
+      <button class="act-btn" style="background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;" onclick="showLayer('L_charts')">📊 View Charts</button>
+    </div>
+  </div>
+  <div class="wa-wrap"><a href="https://wa.me/254759401893" class="wa-btn" target="_blank"><span style="font-size:26px;">💬</span><span>Support</span></a></div>
+</div>
+
+<!-- ═══════════════════════════════
+     PROFILE LAYER
+═══════════════════════════════ -->
+<div id="L_profile" class="layer">
+  <nav class="nav">
+    <div class="logo" onclick="showLayer('L_dash')"><div class="logo-icon">₿</div><span>Cryptopronexus</span></div>
+    <div class="nav-right"><button class="nav-btn btn-login" onclick="showLayer('L_dash')">← Dashboard</button></div>
+  </nav>
+  <div class="wrap">
+    <div class="hero" style="padding:32px 22px;"><h1>⚙️ Profile Settings</h1><p>Manage your account information</p></div>
+    <div class="chart-sec" style="max-width:500px;margin:0 auto;">
+      <form onsubmit="return doUpdateProfile(event)">
+        <div class="fg"><label>Full Name</label><input type="text" id="prName" required></div>
+        <div class="fg"><label>Email</label><input type="email" id="prEmail" required></div>
+        <div class="fg"><label>Phone</label><input type="tel" id="prPhone" required></div>
+        <div class="fg">
+          <label>New Password <span style="color:var(--text3);font-weight:400;">(leave blank to keep)</span></label>
+          <div class="pw-wrap">
+            <input type="password" id="prPw" placeholder="New password">
+            <button type="button" class="pw-eye" onclick="togglePw('prPw',this)">👁</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-submit">💾 Update Profile</button>
+      </form>
+      <div style="margin-top:28px;padding-top:28px;border-top:2px solid var(--bg4);">
+        <div style="font-size:16px;font-weight:700;color:var(--green);margin-bottom:13px;">Account Information</div>
+        <div style="background:var(--bg3);border-radius:var(--r-md);padding:18px;">
+          <div style="margin-bottom:11px;"><div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Account ID:</div><div style="font-size:15px;font-weight:700;font-family:monospace;" id="prId">—</div></div>
+          <div style="margin-bottom:11px;"><div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Registered:</div><div style="font-size:15px;font-weight:700;" id="prJoined">—</div></div>
+          <div><div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Referral Code:</div><div style="font-size:15px;font-weight:700;color:var(--blue);font-family:monospace;" id="prRefCode">—</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="wa-wrap"><a href="https://wa.me/254759401893" class="wa-btn" target="_blank"><span style="font-size:26px;">💬</span><span>Support</span></a></div>
+</div>
+
+<!-- ═══════════════════════════════
+     ADMIN PANEL OVERLAY
+═══════════════════════════════ -->
+<div class="admin-overlay" id="adminOverlay">
+  <nav class="admin-nav">
+    <div style="display:flex;align-items:center;gap:9px;">
+      <div class="logo-icon">₿</div>
+      <div>
+        <div style="font-size:17px;font-weight:900;color:var(--green);">Cryptopronexus</div>
+        <div style="font-size:7px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;">Admin Panel</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span style="background:rgba(246,70,93,.1);border:1px solid rgba(246,70,93,.25);color:var(--red);padding:3px 10px;border-radius:var(--r-full);font-size:10px;font-weight:800;letter-spacing:.8px;">🛡️ ADMIN</span>
+      <span style="font-size:11px;color:var(--text2);" id="adminClock">—</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:7px;">
+      <button class="nav-btn btn-login" style="font-size:11px;" onclick="refreshAdminAll()">🔄 Refresh</button>
+      <button class="nav-btn btn-login" style="font-size:11px;" onclick="hideAdmin()">← Back to Site</button>
+      <button class="nav-btn btn-red" onclick="adminLogout()">Logout</button>
+    </div>
+  </nav>
+  <div class="mobile-admin-tabs" id="adminMobileTabs"></div>
+  <div class="admin-body">
+    <aside class="admin-sidebar">
+      <div class="sb-sec">Overview</div>
+      <button class="sb-item on" onclick="showAP('dashboard',this)"><span>📊</span>Dashboard</button>
+      <button class="sb-item" onclick="showAP('deposits',this)" style="position:relative;"><span>💰</span>Deposits<span class="sb-badge" id="sbDep">0</span></button>
+      <button class="sb-item" onclick="showAP('withdrawals',this)" style="position:relative;"><span>💸</span>Withdrawals<span class="sb-badge" id="sbWd">0</span></button>
+      <div class="sb-sec">Users</div>
+      <button class="sb-item" onclick="showAP('users',this)"><span>👥</span>All Users</button>
+      <button class="sb-item" onclick="showAP('passwords',this)"><span>🔑</span>Passwords</button>
+      <button class="sb-item" onclick="showAP('balances',this)"><span>💳</span>Balances</button>
+      <div class="sb-sec">Tools</div>
+      <button class="sb-item" onclick="showAP('manual',this)"><span>🔧</span>Manual Credit</button>
+      <button class="sb-item" onclick="showAP('logs',this)"><span>📋</span>Activity Logs</button>
+      <button class="sb-item" onclick="showAP('settings',this)"><span>⚙️</span>Settings</button>
+    </aside>
+    <main class="admin-main">
+
+      <!-- DASHBOARD -->
+      <div class="ap active" id="ap_dashboard">
+        <div style="font-size:21px;font-weight:900;margin-bottom:4px;">📊 Dashboard</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:16px;" id="adminDashDate">Loading...</div>
+        <div class="admin-stat-grid" id="adminStats"></div>
+        <div class="card" style="margin-bottom:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;flex-wrap:wrap;gap:7px;">
+            <div style="font-size:13px;font-weight:800;">⚡ Pending Deposits — Action Required</div>
+            <span id="pendDepCount" style="font-size:11px;color:var(--orange);font-weight:700;"></span>
+          </div>
+          <div id="adminPendingDeps"></div>
+        </div>
+        <div class="card">
+          <div style="font-size:13px;font-weight:800;margin-bottom:13px;">🆕 Recently Registered Users</div>
+          <div id="adminRecentUsers"></div>
+        </div>
+      </div>
+
+      <!-- DEPOSITS -->
+      <div class="ap" id="ap_deposits">
+        <div style="font-size:21px;font-weight:900;margin-bottom:4px;">💰 Deposit Requests</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:16px;">Review and credit user accounts after payment verification.</div>
+        <div style="display:flex;gap:8px;margin-bottom:13px;flex-wrap:wrap;">
+          <input class="admin-form" style="flex:1;min-width:160px;padding:8px 12px;margin:0;" id="depSearch" placeholder="🔍 Search..." oninput="renderAdminDeps()">
+          <select class="admin-form" style="padding:8px 12px;margin:0;" id="depFilter" onchange="renderAdminDeps()">
+            <option value="all">All</option><option value="pending">Pending</option><option value="credited">Credited</option><option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="atbl-wrap"><table class="atbl"><thead><tr><th>#</th><th>User</th><th>Amount</th><th>Method</th><th>Proof</th><th>Submitted</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminDepsBody"></tbody></table></div>
+      </div>
+
+      <!-- WITHDRAWALS -->
+      <div class="ap" id="ap_withdrawals">
+        <div style="font-size:21px;font-weight:900;margin-bottom:4px;">💸 Withdrawal Requests</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:16px;">Process user withdrawal requests.</div>
+        <div class="atbl-wrap"><table class="atbl"><thead><tr><th>#</th><th>User</th><th>Amount</th><th>Method</th><th>Account</th><th>Time</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminWdBody"></tbody></table></div>
+      </div>
+
+      <!-- ALL USERS -->
+      <div class="ap" id="ap_users">
+        <div style="font-size:21px;font-weight:900;margin-bottom:4px;">👥 All Users</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:16px;" id="adminUserCount">Loading...</div>
+        <div style="display:flex;gap:8px;margin-bottom:13px;flex-wrap:wrap;">
+          <input class="admin-form" style="flex:1;min-width:160px;padding:8px 12px;margin:0;" id="userSearch" placeholder="🔍 Search by name, email..." oninput="renderAdminUsers()">
+          <select class="admin-form" style="padding:8px 12px;margin:0;" id="userFilter" onchange="renderAdminUsers()">
+            <option value="all">All Users</option><option value="real">Has Real Balance</option><option value="demo">Demo Only</option>
+          </select>
+        </div>
+        <div class="atbl-wrap"><table class="atbl"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Registered</th><th>Demo</th><th>Real</th><th>Ref Code</th><th>Actions</th></tr></thead><tbody id="adminUsersBody"></tbody></table></div>
+      </div>
+
+      <!-- PASSWORDS -->
+      <div class="ap" id="ap_passwords">
+        <div style="font-size:21px;font-weight:900;margin-bottom:4px;">🔑 User Passwords</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:14px;">View all user login credentials. Keep confidential.</div>
+        <div style="background:rgba(246,70,93,.06);border:1px solid rgba(246,70,93,.2);border-radius:var(--r-sm);padding:11px;margin-bottom:14px;font-size:12px;color:var(--red);">⚠️ <strong>Confidential.</strong> Never share passwords. Use only for account recovery.</div>
+        <div style="display:flex;gap:8px;margin-bottom:13px;">
+          <input class="admin-form" style="flex:1;padding:8px 12px;margin:0;" id="pwSearch" placeholder="🔍 Search by name or email..." oninput="renderAdminPw()">
+        </div>
+        <div class="atbl-wrap"><table class="atbl"><thead><tr><th>#</th><th>Name</th><th>Email</th><th>Phone</th><th>Password</th><th>Registered</th><th>Actions</th></tr></thead><tbody id="adminPwBody"></tbody></table></div>
+      </div>
+
+      <!-- BALANCES -->
+      <div class="ap" id="ap_balances">
+        <div style="font-size:21px;font-weight:900;margin-bottom:4px;">💳 Account Balances</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:16px;">All user account balances overview.</div>
+        <div class="admin-stat-grid" id="balStats" style="margin-bottom:14px;"></div>
+        <div class="atbl-wrap"><table class="atbl"><thead><tr><th>#</th><th>User</th><th>Email</th><th>Demo Balance</th><th>Real Balance</th><th>Demo P/L</th><th>Real P/L</th><th>Status</th><th>Actions</th></tr></thead><tbody id="adminBalBody"></tbody></table></div>
+      </div>
+
+      <!-- MANUAL CREDIT -->
+      <div class="ap" id="ap_manual">
+        <div style="font-size:21px;font-weight:900;margin-bottom:4px;">🔧 Manual Account Adjustment</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:16px;">Credit or deduct from any user's account.</div>
+        <div class="card" style="max-width:500px;margin-bottom:14px;">
+          <div class="admin-form" style="background:transparent;padding:0;">
+            <label>User Email</label>
+            <input type="email" id="manEmail" placeholder="user@email.com">
+            <label>Account Type</label>
+            <select id="manAccType"><option value="real">Real Account</option><option value="demo">Demo Account</option></select>
+            <label>Amount (USD) — Negative to deduct</label>
+            <input type="number" id="manAmt" placeholder="e.g. 500 or -50">
+            <label>Reason / Note</label>
+            <input type="text" id="manNote" placeholder="e.g. Welcome bonus / Admin correction">
+            <button class="abtn-submit" onclick="doManualCredit()">🔧 Apply Adjustment</button>
+          </div>
+        </div>
+        <div class="card">
+          <div style="font-size:13px;font-weight:700;margin-bottom:11px;">📋 Recent Adjustments</div>
+          <div id="adminAdjLog"></div>
+        </div>
+      </div>
+
+      <!-- LOGS -->
+      <div class="ap" id="ap_logs">
+        <div style="font-size:21px;font-weight:900;margin-bottom:4px;">📋 Activity Logs</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:16px;">All admin actions and system events.</div>
+        <div style="display:flex;gap:8px;margin-bottom:13px;">
+          <input class="admin-form" style="flex:1;padding:8px 12px;margin:0;" id="logSearch" placeholder="🔍 Filter logs..." oninput="renderAdminLogs()">
+          <button class="nav-btn btn-login" style="font-size:11px;" onclick="AD.logs=[];saveAdminData();renderAdminLogs();">🗑️ Clear</button>
+        </div>
+        <div class="card"><div id="adminLogsList"></div></div>
+      </div>
+
+      <!-- SETTINGS -->
+      <div class="ap" id="ap_settings">
+        <div style="font-size:21px;font-weight:900;margin-bottom:4px;">⚙️ Admin Settings</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:16px;">Configure admin credentials and platform settings.</div>
+        <div class="card" style="max-width:460px;margin-bottom:14px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:13px;color:var(--green);">🔐 Change Admin Password</div>
+          <div class="admin-form" style="background:transparent;padding:0;">
+            <label>Current Password</label>
+            <input type="password" id="curAdminPw" placeholder="Current password">
+            <label>New Password</label>
+            <input type="password" id="newAdminPw" placeholder="New password (min 8)">
+            <label>Confirm New Password</label>
+            <input type="password" id="newAdminPw2" placeholder="Re-enter new password">
+            <button class="abtn-submit" onclick="changeAdminPw()">🔐 Update Password</button>
+          </div>
+        </div>
+        <div class="card" style="max-width:460px;">
+          <div style="font-size:13px;font-weight:700;margin-bottom:13px;color:var(--red);">⚠️ Danger Zone</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="abtn abtn-reject" style="padding:9px 16px;" onclick="if(confirm('Reset ALL demo balances to $25?'))resetAllDemo()">🔄 Reset All Demo</button>
+            <button class="abtn abtn-reject" style="padding:9px 16px;" onclick="if(confirm('Clear deposit history?')){AD.deposits=[];saveAdminData();renderAdminDeps();showToast('Cleared.','info');}">🗑️ Clear Deposits</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+//  CRYPTOPRONEXUS v2.0
+//  Platform + Admin Panel — Admin-Manual Deposit System
+//  Admin: admin / Crypto2024!
+//  Access: Ctrl+Shift+A  or  Logo 5×
+// ══════════════════════════════════════════════════════════════
+
+// ── USER STORE ────────────────────────────────────────────────
+const USERS = JSON.parse(localStorage.getItem('cp_users') || '{}');
+function saveUsers(){ localStorage.setItem('cp_users', JSON.stringify(USERS)); }
+
+// ── ADMIN DATA ────────────────────────────────────────────────
+const AD = {
+  settings: JSON.parse(localStorage.getItem('cp_admin_settings') || '{"user":"admin","pw":"Crypto2024!","wa":"254759401893"}'),
+  deposits: JSON.parse(localStorage.getItem('cp_deposits') || '[]'),
+  withdrawals: JSON.parse(localStorage.getItem('cp_withdrawals') || '[]'),
+  adjustments: JSON.parse(localStorage.getItem('cp_adjustments') || '[]'),
+  logs: JSON.parse(localStorage.getItem('cp_admin_logs') || '[]'),
+  loggedIn: false,
+};
+function saveAdminData(){
+  localStorage.setItem('cp_admin_settings', JSON.stringify(AD.settings));
+  localStorage.setItem('cp_deposits', JSON.stringify(AD.deposits));
+  localStorage.setItem('cp_withdrawals', JSON.stringify(AD.withdrawals));
+  localStorage.setItem('cp_adjustments', JSON.stringify(AD.adjustments));
+  localStorage.setItem('cp_admin_logs', JSON.stringify(AD.logs));
+}
+
+// ── USER SESSION ──────────────────────────────────────────────
+const S = {
+  user: null, acc: 'demo',
+  demo: { bal: 25, inTrade: 0, pl: 0 },
+  real: { bal: 0, inTrade: 0, pl: 0 },
+  positions: [], tradeHistory: [], alerts: [],
+  botActive: false, botSel: 0, botTrades: [],
+  botProfit: 0, botWins: 0, botCount: 0, botInterval: null,
+  leverage: 10, trSide: 'buy', trSide_whal: 'all',
+  depPromptShown: false, pendingDeposit: null, pendingWithdrawal: null,
+};
+
+// ── PRICES ────────────────────────────────────────────────────
+const PRICES = { BTCUSDT:98245, ETHUSDT:3280, BNBUSDT:412, SOLUSDT:148, XRPUSDT:0.62, ADAUSDT:0.48 };
+const CHANGES = {};
+Object.keys(PRICES).forEach(k=>CHANGES[k]=parseFloat((Math.random()*10-5).toFixed(2)));
+
+// ── FX ────────────────────────────────────────────────────────
+let FX = { country:'Kenya', currency:'KES', rate:130 };
+
+// ── UTILS ─────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const fmt = (n,d=2) => parseFloat(n||0).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtPx = (sym,px) => px<1?px.toFixed(4):px<100?px.toFixed(2):fmt(px,2);
+const rnd = (a,b) => Math.random()*(b-a)+a;
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const now = () => new Date().toLocaleString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',day:'2-digit',month:'short',year:'numeric'});
+const ts = () => new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+const alog = msg => { AD.logs.unshift({t:now(),m:msg}); if(AD.logs.length>200) AD.logs.pop(); saveAdminData(); };
+
+function showToast(msg, type='ok', dur=4000){
+  const t=$('toast'); t.textContent=msg; t.className=`toast ${type==='err'?'toast-err':type==='info'?'toast-info':type==='warn'?'toast-warn':''} show`;
+  clearTimeout(t._tid); t._tid=setTimeout(()=>t.classList.remove('show'),dur);
+}
+function copyText(txt){ navigator.clipboard.writeText(txt).catch(()=>{}); showToast('📋 Copied: '+txt); }
+function openModal(id){ $(id).classList.add('open'); }
+function closeModal(id){ $(id).classList.remove('open'); }
+function togglePw(id,btn){ const inp=$(id); inp.type=inp.type==='password'?'text':'password'; btn.textContent=inp.type==='text'?'🙈':'👁'; }
+
+// ── LAYER ROUTING ─────────────────────────────────────────────
+const PROTECTED=['L_dash','L_trade','L_bots','L_deposit','L_withdraw','L_history','L_referral','L_profile'];
+function showLayer(id){
+  if(PROTECTED.includes(id)&&!S.user){ showLayer('L_login'); showToast('Please login first.','err'); return; }
+  document.querySelectorAll('.layer').forEach(l=>l.classList.remove('active'));
+  $(id).classList.add('active');
+  window.scrollTo(0,0);
+  onEnter(id);
+}
+function onEnter(id){
+  if(id==='L_welcome'){ buildLiveTicker(); buildTopWinners(); buildMktTickerBar(); }
+  if(id==='L_charts'){ buildChart('pubChart',380,true); updatePriceDisplay('pub'); }
+  if(id==='L_dash'){ updateDashUI(); buildChart('dashChart',175,false); buildDashMktTicker(); }
+  if(id==='L_trade'){ buildChart('trChart',340,true); buildOB(); updateTradeUI(); }
+  if(id==='L_bots'){ buildBotCards(); updateBotMode(); }
+  if(id==='L_history'){ buildHistory(); }
+  if(id==='L_withdraw'){ updateWdLayer(); }
+  if(id==='L_referral'){ buildReferral(); }
+  if(id==='L_reviews'){ buildReviews(); }
+  if(id==='L_profile'){ loadProfile(); }
+  if(id==='L_deposit'){ buildFXConverter(); }
+}
+
+// ── FX DETECTION ──────────────────────────────────────────────
+async function detectFX(){
+  try{
+    const r=await fetch('https://ipapi.co/json/');
+    const d=await r.json();
+    FX.country=d.country_name||'Kenya';
+    FX.currency=d.currency||'KES';
+    if(FX.currency!=='USD'){
+      try{
+        const r2=await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+        const d2=await r2.json();
+        FX.rate=d2.rates[FX.currency]||130;
+      }catch{
+        const fb={'KES':130,'NGN':750,'GHS':12,'ZAR':18,'EUR':0.92,'GBP':0.79,'CAD':1.35,'AUD':1.52};
+        FX.rate=fb[FX.currency]||130;
+      }
+    } else { FX.rate=1; }
+    if(document.querySelector('#L_deposit.active')) buildFXConverter();
+  }catch(e){ console.log('FX fallback: Kenya'); }
+}
+
+function buildFXConverter(){
+  const box=$('fxConverterBox'); if(!box) return;
+  if(FX.currency==='USD'){ box.innerHTML=''; return; }
+  box.innerHTML=`
+    <div class="fx-box">
+      <div style="text-align:center;margin-bottom:14px;">
+        <div style="font-size:17px;font-weight:700;color:var(--green);margin-bottom:5px;">💱 Live Currency Converter</div>
+        <div style="font-size:12px;color:var(--text2);">📍 Your location: ${FX.country}</div>
+      </div>
+      <div class="fx-grid">
+        <div style="text-align:center;">
+          <div style="font-size:12px;color:var(--text2);margin-bottom:7px;">You Pay (USD)</div>
+          <div class="fx-amt" style="color:var(--blue);" id="fxUSD">$0.00</div>
+        </div>
+        <div style="font-size:22px;color:var(--green);">⇄</div>
+        <div style="text-align:center;">
+          <div style="font-size:12px;color:var(--text2);margin-bottom:7px;">Equivalent (${FX.currency})</div>
+          <div class="fx-amt" style="color:var(--green);" id="fxLocal">${FX.currency} 0.00</div>
+        </div>
+      </div>
+      <div class="fx-rate">
+        <div style="font-size:11px;color:var(--text2);margin-bottom:4px;">Live Exchange Rate</div>
+        <div style="font-size:15px;font-weight:700;color:var(--yellow);">1 USD = ${FX.rate.toFixed(2)} ${FX.currency}</div>
+      </div>
+      <div style="background:rgba(14,203,129,.05);border-left:4px solid var(--green);padding:12px;border-radius:var(--r-sm);margin-top:14px;font-size:12px;color:var(--text);line-height:1.65;">
+        💡 Enter USD amount above → We'll show the equivalent in ${FX.currency}. Pay in ${FX.currency}, we credit the USD amount!
+      </div>
+    </div>`;
+}
+function updateFXConversion(){
+  const amt=parseFloat($('depAmt')?.value||0);
+  const fxU=$('fxUSD'), fxL=$('fxLocal');
+  if(fxU) fxU.textContent='$'+fmt(amt,2);
+  if(fxL) fxL.textContent=FX.currency+' '+fmt(amt*FX.rate,2);
+}
+
+// ── ADMIN PANEL ───────────────────────────────────────────────
+let _tapCount=0, _tapTimer=null;
+document.addEventListener('keydown',e=>{ if(e.ctrlKey&&e.shiftKey&&e.key==='A') showAdmin(); });
+document.querySelectorAll('.logo-icon').forEach(el=>{
+  el.addEventListener('click',()=>{
+    _tapCount++; clearTimeout(_tapTimer);
+    if(_tapCount>=5){ _tapCount=0; showAdmin(); }
+    _tapTimer=setTimeout(()=>_tapCount=0,2000);
+  });
+});
+
+function showAdmin(){
+  if(!AD.loggedIn){
+    const user=prompt('Admin Username:');
+    const pw=prompt('Admin Password:');
+    if(user===AD.settings.user && pw===AD.settings.pw){
+      AD.loggedIn=true; localStorage.setItem('cp_admin_session','true');
+      alog('Admin logged in');
+    } else { showToast('❌ Invalid admin credentials.','err'); return; }
+  }
+  $('adminOverlay').classList.add('show');
+  syncDepositsFromUsers();
+  buildAdminMobileTabs();
+  showAP('dashboard',null);
+  updateAdminClock();
+}
+function hideAdmin(){ $('adminOverlay').classList.remove('show'); }
+function adminLogout(){ AD.loggedIn=false; localStorage.removeItem('cp_admin_session'); $('adminOverlay').classList.remove('show'); alog('Admin logged out'); }
+function updateAdminClock(){ const el=$('adminClock'); if(el) el.textContent=new Date().toLocaleTimeString(); }
+setInterval(updateAdminClock,1000);
+setInterval(()=>{ if(AD.loggedIn){ syncDepositsFromUsers(); updateAdminBadges(); if(document.querySelector('#ap_dashboard.active')) buildAdminDashboard(); }},12000);
+
+function showAP(id,btn){
+  document.querySelectorAll('.ap').forEach(p=>p.classList.remove('active'));
+  const panel=$('ap_'+id); if(panel) panel.classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  document.querySelectorAll('.mob-atab').forEach(b=>b.classList.remove('on'));
+  const mob=document.querySelector(`.mob-atab[data-p="${id}"]`); if(mob) mob.classList.add('on');
+  if(id==='dashboard') buildAdminDashboard();
+  if(id==='deposits') renderAdminDeps();
+  if(id==='withdrawals') renderAdminWds();
+  if(id==='users') renderAdminUsers();
+  if(id==='passwords') renderAdminPw();
+  if(id==='balances') renderAdminBal();
+  if(id==='logs') renderAdminLogs();
+  if(id==='manual') renderAdminAdjLog();
+}
+
+function buildAdminMobileTabs(){
+  const panels=[['dashboard','📊 Dash'],['deposits','💰 Deps'],['withdrawals','💸 WD'],['users','👥 Users'],['passwords','🔑 PW'],['balances','💳 Bal'],['manual','🔧 Manual'],['logs','📋 Logs']];
+  $('adminMobileTabs').innerHTML=panels.map(([id,l])=>`<button class="mob-atab ${id==='dashboard'?'on':''}" data-p="${id}" onclick="showAP('${id}',null);document.querySelectorAll('.mob-atab').forEach(b=>b.classList.remove('on'));this.classList.add('on');">${l}</button>`).join('');
+}
+function refreshAdminAll(){ syncDepositsFromUsers(); updateAdminBadges(); const a=document.querySelector('.ap.active'); if(a) showAP(a.id.replace('ap_',''),null); showToast('🔄 Refreshed.','info',1500); }
+
+function syncDepositsFromUsers(){
+  let changed=false;
+  Object.values(USERS).forEach(u=>{
+    if(u.pendingDeposit){
+      const exists=AD.deposits.find(d=>d.email===u.email&&d.submittedAt===u.pendingDeposit.submittedAt);
+      if(!exists){
+        AD.deposits.push({id:'D'+Date.now()+Math.random().toString(36).substr(2,4),name:u.name,email:u.email,phone:u.phone||'—',amt:u.pendingDeposit.amt,method:u.pendingDeposit.method,proof:u.pendingDeposit.proof,submittedAt:u.pendingDeposit.submittedAt||now(),status:'pending',creditedAmt:0,note:''});
+        changed=true; alog(`New deposit: ${u.name} $${u.pendingDeposit.amt} via ${u.pendingDeposit.method}`);
+      }
+    }
+    if(u.pendingWithdrawal){
+      const exists=AD.withdrawals.find(w=>w.email===u.email&&w.ts===u.pendingWithdrawal.ts);
+      if(!exists){
+        AD.withdrawals.push({id:'W'+Date.now()+Math.random().toString(36).substr(2,4),name:u.name,email:u.email,phone:u.phone||'—',amt:u.pendingWithdrawal.amt,method:u.pendingWithdrawal.method,acct:u.pendingWithdrawal.acct,ts:u.pendingWithdrawal.ts||now(),status:'pending'});
+        changed=true; alog(`New withdrawal: ${u.name} $${u.pendingWithdrawal.amt}`);
+      }
+    }
+  });
+  if(changed) saveAdminData();
+}
+
+function updateAdminBadges(){
+  const pd=AD.deposits.filter(d=>d.status==='pending').length;
+  const pw=AD.withdrawals.filter(w=>w.status==='pending').length;
+  [$('sbDep'),pd],[$('sbWd'),pw],[[$('sbDep'),pd],[$('sbWd'),pw]].forEach(([el,v])=>{ if(el) el.textContent=v; });
+}
+
+function buildAdminDashboard(){
+  const users=Object.values(USERS);
+  const totalUsers=users.length;
+  const realUsers=users.filter(u=>(u.real?.bal||0)>0).length;
+  const totalReal=users.reduce((s,u)=>s+(u.real?.bal||0),0);
+  const totalDemo=users.reduce((s,u)=>s+(u.demo?.bal||0),0);
+  const pendDep=AD.deposits.filter(d=>d.status==='pending').length;
+  const totalDep=AD.deposits.filter(d=>d.status==='credited').reduce((s,d)=>s+(d.creditedAmt||0),0);
+  const el=$('adminDashDate'); if(el) el.textContent='Last updated: '+now();
+  const sg=$('adminStats');
+  if(sg) sg.innerHTML=`
+    <div class="as-card"><div class="as-icon">👥</div><div class="as-val">${totalUsers}</div><div class="as-lbl">Total Users</div></div>
+    <div class="as-card"><div class="as-icon">💰</div><div class="as-val">${realUsers}</div><div class="as-lbl">Real Traders</div></div>
+    <div class="as-card"><div class="as-icon">💵</div><div class="as-val">$${fmt(totalReal,2)}</div><div class="as-lbl">Total Real Funds</div></div>
+    <div class="as-card"><div class="as-icon">🎮</div><div class="as-val">$${fmt(totalDemo,2)}</div><div class="as-lbl">Total Demo Funds</div></div>
+    <div class="as-card" style="border-color:${pendDep>0?'rgba(240,165,0,.3)':'var(--bg4)'}"><div class="as-icon">⏳</div><div class="as-val" style="color:${pendDep>0?'var(--orange)':'var(--green)'}">${pendDep}</div><div class="as-lbl">Pending Deposits</div></div>
+    <div class="as-card"><div class="as-icon">✅</div><div class="as-val">$${fmt(totalDep,2)}</div><div class="as-lbl">Total Deposited</div></div>
+    <div class="as-card"><div class="as-icon">💸</div><div class="as-val">${AD.withdrawals.filter(w=>w.status==='pending').length}</div><div class="as-lbl">Pending Withdrawals</div></div>
+    <div class="as-card"><div class="as-icon">🆕</div><div class="as-val">${users.filter(u=>{ try{return (Date.now()-new Date(u.registeredAt).getTime())<86400000;}catch{return false;} }).length}</div><div class="as-lbl">New Today</div></div>
+  `;
+  const pdc=$('pendDepCount'); if(pdc) pdc.textContent=pendDep>0?`${pendDep} pending — action required`:'All clear ✅';
+  const pending=AD.deposits.filter(d=>d.status==='pending');
+  const dpEl=$('adminPendingDeps');
+  if(dpEl){
+    if(!pending.length){ dpEl.innerHTML='<div style="text-align:center;padding:22px;color:var(--text2);">✅ No pending deposits.</div>'; }
+    else{
+      dpEl.innerHTML=`<div class="atbl-wrap"><table class="atbl"><thead><tr><th>User</th><th>Amount</th><th>Method</th><th>Proof</th><th>Time</th><th>Actions</th></tr></thead><tbody>`+
+      pending.map(d=>`<tr>
+        <td><div style="font-weight:700;">${d.name}</div><div style="font-size:10px;color:var(--text2);">${d.email}</div></td>
+        <td style="font-family:monospace;font-weight:700;color:var(--green);">$${fmt(d.amt,2)}</td>
+        <td><span style="background:rgba(240,165,0,.12);color:var(--orange);padding:2px 7px;border-radius:4px;font-size:9px;font-weight:700;">${d.method}</span></td>
+        <td style="font-size:10px;color:var(--text2);max-width:140px;word-break:break-word;">${d.proof}</td>
+        <td style="font-size:10px;color:var(--text3);">${d.submittedAt}</td>
+        <td><div class="act-row-a">
+          <button class="abtn abtn-credit" onclick="openCreditModal('${d.id}')">✅ Credit</button>
+          <button class="abtn abtn-wa" onclick="adminWAUser('${d.email}','deposit')">💬 WA</button>
+          <button class="abtn abtn-reject" onclick="adminRejectDep('${d.id}')">✕</button>
+        </div></td>
+      </tr>`).join('')+`</tbody></table></div>`;
+    }
+  }
+  const recent=users.slice(-10).reverse();
+  const ru=$('adminRecentUsers');
+  if(ru){
+    if(!recent.length){ ru.innerHTML='<div style="text-align:center;padding:22px;color:var(--text2);">No users yet.</div>'; return; }
+    ru.innerHTML=`<div class="atbl-wrap"><table class="atbl"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Registered</th><th>Demo</th><th>Real</th><th>Actions</th></tr></thead><tbody>`+
+    recent.map(u=>`<tr>
+      <td style="font-weight:700;">${u.name}</td>
+      <td style="font-size:11px;">${u.email}</td>
+      <td style="font-size:11px;">${u.phone||'—'}</td>
+      <td style="font-size:10px;color:var(--text3);">${u.registeredAt||'—'}</td>
+      <td style="color:var(--blue);font-family:monospace;">$${fmt(u.demo?.bal||0,2)}</td>
+      <td style="color:var(--green);font-family:monospace;font-weight:700;">$${fmt(u.real?.bal||0,2)}</td>
+      <td><div class="act-row-a">
+        <button class="abtn abtn-view" onclick="viewUser('${u.email}')">👁 View</button>
+        <button class="abtn abtn-credit" onclick="openCreditModalByEmail('${u.email}')">💰 Credit</button>
+        <button class="abtn abtn-wa" onclick="adminWAUser('${u.email}','general')">💬 WA</button>
+      </div></td>
+    </tr>`).join('')+`</tbody></table></div>`;
+  }
+}
+
+function renderAdminDeps(){
+  const q=($('depSearch')?.value||'').toLowerCase();
+  const f=$('depFilter')?.value||'all';
+  let deps=[...AD.deposits].reverse();
+  if(q) deps=deps.filter(d=>d.name.toLowerCase().includes(q)||d.email.toLowerCase().includes(q));
+  if(f!=='all') deps=deps.filter(d=>d.status===f);
+  const tb=$('adminDepsBody'); if(!tb) return;
+  if(!deps.length){ tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text2);">No deposits found.</td></tr>'; return; }
+  tb.innerHTML=deps.map((d,i)=>`<tr>
+    <td style="color:var(--text3);font-size:10px;">${i+1}</td>
+    <td><div style="font-weight:700;">${d.name}</div><div style="font-size:10px;color:var(--text2);">${d.email}</div><div style="font-size:10px;color:var(--text3);">${d.phone}</div></td>
+    <td style="font-family:monospace;font-weight:700;color:var(--green);">$${fmt(d.amt,2)}</td>
+    <td><span style="background:rgba(240,165,0,.12);color:var(--orange);padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;">${d.method}</span></td>
+    <td style="font-size:10px;color:var(--text2);max-width:150px;word-break:break-word;">${d.proof}</td>
+    <td style="font-size:10px;color:var(--text3);">${d.submittedAt}</td>
+    <td>${statusBadge(d.status)}${d.status==='credited'?`<div style="font-size:9px;color:var(--green);margin-top:2px;">+$${fmt(d.creditedAmt||0,2)}${d.bonus?` +$${fmt(d.bonus,2)} bonus`:''}</div>`:''}</td>
+    <td><div class="act-row-a">
+      ${d.status==='pending'?`<button class="abtn abtn-credit" onclick="openCreditModal('${d.id}')">✅ Credit</button><button class="abtn abtn-reject" onclick="adminRejectDep('${d.id}')">✕ Reject</button>`:''}
+      <button class="abtn abtn-wa" onclick="adminWAUser('${d.email}','deposit')">💬 WA</button>
+      <button class="abtn abtn-view" onclick="viewUser('${d.email}')">👁</button>
+    </div></td>
+  </tr>`).join('');
+  updateAdminBadges();
+}
+
+function renderAdminWds(){
+  const tb=$('adminWdBody'); if(!tb) return;
+  const wds=[...AD.withdrawals].reverse();
+  if(!wds.length){ tb.innerHTML='<tr><td colspan="8" style="text-align:center;padding:22px;color:var(--text2);">No withdrawals yet.</td></tr>'; return; }
+  tb.innerHTML=wds.map((w,i)=>`<tr>
+    <td style="color:var(--text3);font-size:10px;">${i+1}</td>
+    <td><div style="font-weight:700;">${w.name}</div><div style="font-size:10px;color:var(--text2);">${w.email}</div></td>
+    <td style="font-family:monospace;font-weight:700;color:var(--red);">$${fmt(w.amt,2)}</td>
+    <td>${w.method}</td>
+    <td style="font-size:10px;color:var(--text2);">${w.acct||'—'}</td>
+    <td style="font-size:10px;color:var(--text3);">${w.ts}</td>
+    <td>${statusBadge(w.status)}</td>
+    <td><div class="act-row-a">
+      ${w.status==='pending'?`<button class="abtn abtn-credit" onclick="approveWd('${w.id}')">✅ Approve</button><button class="abtn abtn-reject" onclick="rejectWd('${w.id}')">✕</button>`:''}
+      <button class="abtn abtn-wa" onclick="adminWAUser('${w.email}','withdrawal')">💬 WA</button>
+    </div></td>
+  </tr>`).join('');
+  updateAdminBadges();
+}
+
+function renderAdminUsers(){
+  const q=($('userSearch')?.value||'').toLowerCase();
+  const f=$('userFilter')?.value||'all';
+  let users=Object.values(USERS);
+  if(q) users=users.filter(u=>u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q)||u.phone?.includes(q));
+  if(f==='real') users=users.filter(u=>(u.real?.bal||0)>0);
+  if(f==='demo') users=users.filter(u=>!(u.real?.bal||0));
+  const tb=$('adminUsersBody'); if(!tb) return;
+  const cnt=$('adminUserCount'); if(cnt) cnt.textContent=`${users.length} users total`;
+  if(!users.length){ tb.innerHTML='<tr><td colspan="9" style="text-align:center;padding:22px;color:var(--text2);">No users found.</td></tr>'; return; }
+  tb.innerHTML=users.map((u,i)=>`<tr>
+    <td style="color:var(--text3);font-size:10px;">${i+1}</td>
+    <td style="font-weight:700;">${u.name}</td>
+    <td style="font-size:11px;">${u.email}</td>
+    <td style="font-size:11px;">${u.phone||'—'}</td>
+    <td style="font-size:10px;color:var(--text3);">${u.registeredAt||'—'}</td>
+    <td style="color:var(--blue);font-family:monospace;">$${fmt(u.demo?.bal||0,2)}</td>
+    <td style="color:var(--green);font-family:monospace;font-weight:700;">$${fmt(u.real?.bal||0,2)}</td>
+    <td style="font-family:monospace;font-size:11px;color:var(--blue);">${u.refCode||'—'}</td>
+    <td><div class="act-row-a">
+      <button class="abtn abtn-view" onclick="viewUser('${u.email}')">👁 View</button>
+      <button class="abtn abtn-credit" onclick="openCreditModalByEmail('${u.email}')">💰 Credit</button>
+      <button class="abtn abtn-wa" onclick="adminWAUser('${u.email}','general')">💬 WA</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function renderAdminPw(){
+  const q=($('pwSearch')?.value||'').toLowerCase();
+  let users=Object.values(USERS);
+  if(q) users=users.filter(u=>u.name.toLowerCase().includes(q)||u.email.toLowerCase().includes(q));
+  const tb=$('adminPwBody'); if(!tb) return;
+  if(!users.length){ tb.innerHTML='<tr><td colspan="7" style="text-align:center;padding:22px;color:var(--text2);">No users found.</td></tr>'; return; }
+  tb.innerHTML=users.map((u,i)=>`<tr>
+    <td style="color:var(--text3);font-size:10px;">${i+1}</td>
+    <td style="font-weight:700;">${u.name}</td>
+    <td style="font-size:11px;">${u.email}</td>
+    <td style="font-size:11px;">${u.phone||'—'}</td>
+    <td><span style="font-family:monospace;background:rgba(14,203,129,.1);padding:3px 8px;border-radius:4px;font-size:12px;color:var(--green);">${u.pw}</span></td>
+    <td style="font-size:10px;color:var(--text3);">${u.registeredAt||'—'}</td>
+    <td><div class="act-row-a">
+      <button class="abtn abtn-view" onclick="copyText('${u.pw}')">📋 Copy PW</button>
+      <button class="abtn abtn-wa" onclick="adminWAUser('${u.email}','pw')">💬 WA</button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function renderAdminBal(){
+  const users=Object.values(USERS);
+  const totalReal=users.reduce((s,u)=>s+(u.real?.bal||0),0);
+  const totalDemo=users.reduce((s,u)=>s+(u.demo?.bal||0),0);
+  const realPL=users.reduce((s,u)=>s+(u.real?.pl||0),0);
+  const demoPL=users.reduce((s,u)=>s+(u.demo?.pl||0),0);
+  const bs=$('balStats');
+  if(bs) bs.innerHTML=`
+    <div class="as-card"><div class="as-icon">💵</div><div class="as-val">$${fmt(totalReal,2)}</div><div class="as-lbl">Total Real Funds</div></div>
+    <div class="as-card"><div class="as-icon">🎮</div><div class="as-val">$${fmt(totalDemo,2)}</div><div class="as-lbl">Total Demo Funds</div></div>
+    <div class="as-card"><div class="as-icon">📈</div><div class="as-val" style="color:${realPL>=0?'var(--green)':'var(--red)'};">$${fmt(realPL,2)}</div><div class="as-lbl">Total Real P/L</div></div>
+    <div class="as-card"><div class="as-icon">📊</div><div class="as-val" style="color:${demoPL>=0?'var(--green)':'var(--red)'};">$${fmt(demoPL,2)}</div><div class="as-lbl">Total Demo P/L</div></div>
+  `;
+  const tb=$('adminBalBody'); if(!tb) return;
+  if(!users.length){ tb.innerHTML='<tr><td colspan="9" style="text-align:center;padding:22px;color:var(--text2);">No users.</td></tr>'; return; }
+  tb.innerHTML=users.map((u,i)=>{
+    const real=u.real?.bal||0; const demo=u.demo?.bal||0;
+    const rpl=u.real?.pl||0; const dpl=u.demo?.pl||0;
+    return `<tr>
+      <td style="color:var(--text3);font-size:10px;">${i+1}</td>
+      <td style="font-weight:700;">${u.name}</td>
+      <td style="font-size:11px;">${u.email}</td>
+      <td style="color:var(--blue);font-family:monospace;">$${fmt(demo,2)}</td>
+      <td style="color:${real>0?'var(--green)':'var(--text2)'};font-family:monospace;font-weight:700;">$${fmt(real,2)}</td>
+      <td style="color:${dpl>=0?'var(--green)':'var(--red)'};font-family:monospace;">$${fmt(dpl,2)}</td>
+      <td style="color:${rpl>=0?'var(--green)':'var(--red)'};font-family:monospace;">$${fmt(rpl,2)}</td>
+      <td>${real>0?'<span style="background:rgba(14,203,129,.15);color:var(--green);padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;">LIVE</span>':'<span style="background:rgba(0,217,255,.1);color:var(--blue);padding:2px 8px;border-radius:4px;font-size:10px;">DEMO</span>'}</td>
+      <td><div class="act-row-a">
+        <button class="abtn abtn-credit" onclick="openCreditModalByEmail('${u.email}')">💰 Credit</button>
+        <button class="abtn abtn-view" onclick="viewUser('${u.email}')">👁</button>
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderAdminLogs(){
+  const q=($('logSearch')?.value||'').toLowerCase();
+  let logs=AD.logs;
+  if(q) logs=logs.filter(l=>l.m.toLowerCase().includes(q));
+  const el=$('adminLogsList'); if(!el) return;
+  if(!logs.length){ el.innerHTML='<div style="text-align:center;padding:22px;color:var(--text2);">No logs.</div>'; return; }
+  el.innerHTML=logs.map(l=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--bg4);font-size:11px;">
+    <span style="color:var(--text3);white-space:nowrap;">${l.t}</span>
+    <span style="color:var(--text);">${l.m}</span>
+  </div>`).join('');
+}
+
+function renderAdminAdjLog(){
+  const el=$('adminAdjLog'); if(!el) return;
+  const adjs=[...AD.adjustments].reverse().slice(0,20);
+  if(!adjs.length){ el.innerHTML='<div style="text-align:center;padding:22px;color:var(--text2);">No adjustments yet.</div>'; return; }
+  el.innerHTML=adjs.map(a=>`<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--bg4);font-size:11px;flex-wrap:wrap;">
+    <span style="color:var(--text3);white-space:nowrap;">${a.ts}</span>
+    <span style="color:var(--green);font-weight:700;">${a.email}</span>
+    <span style="color:var(--text2);">${a.type}</span>
+    <span style="color:${a.amt>=0?'var(--green)':'var(--red)'};font-family:monospace;font-weight:700;">${a.amt>=0?'+':''}$${fmt(Math.abs(a.amt),2)}</span>
+    <span style="color:var(--text2);">${a.note}</span>
+  </div>`).join('');
+}
+
+function statusBadge(s){
+  const map={pending:'background:rgba(240,165,0,.15);color:var(--orange);',credited:'background:rgba(14,203,129,.15);color:var(--green);',rejected:'background:rgba(246,70,93,.15);color:var(--red);',approved:'background:rgba(14,203,129,.15);color:var(--green);',processing:'background:rgba(0,217,255,.1);color:var(--blue);'};
+  return `<span style="${map[s]||''}padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;text-transform:uppercase;">${s}</span>`;
+}
+
+// ── CREDIT MODAL ──────────────────────────────────────────────
+let _creditDepId=null, _creditEmail=null;
+function openCreditModal(depId){
+  const dep=AD.deposits.find(d=>d.id===depId); if(!dep) return;
+  _creditDepId=depId; _creditEmail=dep.email;
+  $('aCreditInfo').innerHTML=`<strong>User:</strong> ${dep.name}<br><strong>Email:</strong> ${dep.email}<br><strong>Phone:</strong> ${dep.phone}<br><strong>Method:</strong> ${dep.method}<br><strong>Amount Submitted:</strong> $${fmt(dep.amt,2)}<br><strong>Proof:</strong> ${dep.proof}<br><strong>Submitted:</strong> ${dep.submittedAt}`;
+  $('aCreditAmt').value=dep.amt;
+  $('aBonusAmt').value=dep.amt;
+  $('aCreditNote').value='';
+  openModal('aCreditModal');
+}
+function openCreditModalByEmail(email){
+  const u=USERS[email]; if(!u){ showToast('User not found.','err'); return; }
+  _creditDepId=null; _creditEmail=email;
+  $('aCreditInfo').innerHTML=`<strong>User:</strong> ${u.name}<br><strong>Email:</strong> ${u.email}<br><strong>Phone:</strong> ${u.phone||'—'}<br><strong>Demo Balance:</strong> $${fmt(u.demo?.bal||0,2)}<br><strong>Real Balance:</strong> $${fmt(u.real?.bal||0,2)}`;
+  $('aCreditAmt').value='';
+  $('aBonusAmt').value='';
+  $('aCreditNote').value='Manual admin credit';
+  openModal('aCreditModal');
+}
+function doAdminCredit(){
+  const amt=parseFloat($('aCreditAmt').value||0);
+  const bonus=parseFloat($('aBonusAmt').value||0);
+  const note=$('aCreditNote').value.trim()||'Admin credited';
+  if(!_creditEmail||amt<=0){ showToast('Enter valid amount.','err'); return; }
+  const u=USERS[_creditEmail]; if(!u){ showToast('User not found.','err'); return; }
+  if(!u.real) u.real={bal:0,inTrade:0,pl:0};
+  u.real.bal=parseFloat(((u.real.bal||0)+amt+bonus).toFixed(2));
+  u.pendingDeposit=null;
+  if(_creditDepId){
+    const dep=AD.deposits.find(d=>d.id===_creditDepId);
+    if(dep){ dep.status='credited'; dep.creditedAmt=amt; dep.bonus=bonus; dep.note=note; dep.creditedAt=now(); }
+  }
+  AD.adjustments.push({ts:now(),email:_creditEmail,type:'Real Account Credit',amt:amt+bonus,note});
+  alog(`Credited $${amt}+$${bonus} bonus to ${_creditEmail}. Note: ${note}`);
+  saveUsers(); saveAdminData();
+
+  // WhatsApp notification
+  const waMsg=`🎉 *Cryptopronexus Deposit Confirmed!*\n\nHello ${u.name}! ✅\n\nYour deposit has been verified and credited:\n💵 *Deposit:* $${fmt(amt,2)}\n🎁 *Welcome Bonus:* $${fmt(bonus,2)}\n💎 *Total Credited:* $${fmt(amt+bonus,2)}\n\n📝 *Note:* ${note}\n\nYour Real Account is now active!\n🚀 Login and start trading: ${window.location.href}\n\n📞 Support: wa.me/${AD.settings.wa}`;
+  window.open(`https://wa.me/${u.phone?.replace(/\D/g,'')||AD.settings.wa}?text=${encodeURIComponent(waMsg)}`,'_blank');
+
+  closeModal('aCreditModal');
+  showToast(`✅ Credited $${fmt(amt+bonus,2)} to ${u.name}!`,'ok',5000);
+  refreshAdminAll();
+
+  // If user is currently logged in, update their session
+  if(S.user&&S.user.email===_creditEmail){
+    S.real.bal=u.real.bal;
+    S.pendingDeposit=null;
+    updateDashUI();
+  }
+}
+
+function adminRejectDep(depId){
+  if(!confirm('Reject this deposit request?')) return;
+  const dep=AD.deposits.find(d=>d.id===depId); if(!dep) return;
+  dep.status='rejected'; dep.rejectedAt=now();
+  const u=USERS[dep.email];
+  if(u) u.pendingDeposit=null;
+  saveUsers(); saveAdminData();
+  alog(`Rejected deposit ${depId} for ${dep.email}`);
+  showToast('Deposit rejected.','warn');
+  refreshAdminAll();
+}
+
+function approveWd(wdId){
+  const w=AD.withdrawals.find(x=>x.id===wdId); if(!w) return;
+  w.status='approved'; w.approvedAt=now();
+  const u=USERS[w.email];
+  if(u){ u.pendingWithdrawal=null; }
+  saveUsers(); saveAdminData();
+  alog(`Approved withdrawal ${wdId} for ${w.email} $${w.amt}`);
+  showToast(`✅ Withdrawal approved for ${w.name}`);
+  renderAdminWds(); updateAdminBadges();
+}
+function rejectWd(wdId){
+  const w=AD.withdrawals.find(x=>x.id===wdId); if(!w) return;
+  w.status='rejected'; w.rejectedAt=now();
+  const u=USERS[w.email];
+  if(u){ if(!u.real) u.real={bal:0,inTrade:0,pl:0}; u.real.bal+=w.amt; u.pendingWithdrawal=null; }
+  saveUsers(); saveAdminData();
+  alog(`Rejected withdrawal ${wdId} for ${w.email}, refunded $${w.amt}`);
+  showToast('Withdrawal rejected. Funds refunded.','warn');
+  renderAdminWds(); updateAdminBadges();
+}
+
+function doManualCredit(){
+  const email=$('manEmail').value.trim();
+  const type=$('manAccType').value;
+  const amt=parseFloat($('manAmt').value||0);
+  const note=$('manNote').value.trim()||'Manual admin adjustment';
+  if(!email||!amt){ showToast('Fill all fields.','err'); return; }
+  const u=USERS[email]; if(!u){ showToast('User not found: '+email,'err'); return; }
+  if(!u[type]) u[type]={bal:0,inTrade:0,pl:0};
+  u[type].bal=parseFloat(((u[type].bal||0)+amt).toFixed(2));
+  if(u[type].bal<0) u[type].bal=0;
+  AD.adjustments.push({ts:now(),email,type:`${type} ${amt>=0?'Credit':'Debit'}`,amt,note});
+  alog(`Manual ${type} adjustment: ${email} ${amt>=0?'+':''}$${amt}. ${note}`);
+  saveUsers(); saveAdminData();
+  showToast(`✅ ${amt>=0?'Credited':'Deducted'} $${fmt(Math.abs(amt),2)} ${type} to ${u.name}`);
+  renderAdminAdjLog();
+  if(S.user&&S.user.email===email){ S[type].bal=u[type].bal; updateDashUI(); }
+}
+
+function viewUser(email){
+  const u=USERS[email]; if(!u) return;
+  const deps=AD.deposits.filter(d=>d.email===email);
+  const wds=AD.withdrawals.filter(w=>w.email===email);
+  $('aUserModalTitle').textContent=`👤 ${u.name}`;
+  $('aUserModalBody').innerHTML=`
+    <div style="background:var(--bg1);border-radius:var(--r-sm);padding:14px;margin-bottom:14px;font-size:12px;line-height:2.1;">
+      <strong>Email:</strong> ${u.email}<br>
+      <strong>Phone:</strong> ${u.phone||'—'}<br>
+      <strong>Referral Code:</strong> ${u.refCode||'—'}<br>
+      <strong>Referred By:</strong> ${u.referredBy||'—'}<br>
+      <strong>Registered:</strong> ${u.registeredAt||'—'}<br>
+      <strong>Password:</strong> <span style="font-family:monospace;color:var(--green);">${u.pw}</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;">
+      <div style="background:rgba(0,217,255,.08);border:1px solid rgba(0,217,255,.18);border-radius:var(--r-sm);padding:12px;text-align:center;">
+        <div style="font-size:10px;color:var(--text2);margin-bottom:4px;">DEMO BALANCE</div>
+        <div style="font-size:20px;font-weight:800;color:var(--blue);">$${fmt(u.demo?.bal||0,2)}</div>
+      </div>
+      <div style="background:rgba(14,203,129,.08);border:1px solid rgba(14,203,129,.18);border-radius:var(--r-sm);padding:12px;text-align:center;">
+        <div style="font-size:10px;color:var(--text2);margin-bottom:4px;">REAL BALANCE</div>
+        <div style="font-size:20px;font-weight:800;color:var(--green);">$${fmt(u.real?.bal||0,2)}</div>
+      </div>
+    </div>
+    <div style="font-size:12px;font-weight:700;color:var(--green);margin-bottom:8px;">📋 Deposit History (${deps.length})</div>
+    ${deps.length?deps.map(d=>`<div style="background:var(--bg1);border-radius:var(--r-sm);padding:10px;margin-bottom:7px;font-size:11px;">
+      ${statusBadge(d.status)} <strong>$${fmt(d.amt,2)}</strong> via ${d.method} — ${d.submittedAt}
+      ${d.status==='credited'?`<div style="color:var(--green);margin-top:3px;">Credited: $${fmt(d.creditedAmt||0,2)} + $${fmt(d.bonus||0,2)} bonus</div>`:''}
+    </div>`).join(''):'<div style="color:var(--text2);font-size:12px;padding:8px 0;">No deposits.</div>'}
+    <div style="font-size:12px;font-weight:700;color:var(--orange);margin:12px 0 8px;">💸 Withdrawal History (${wds.length})</div>
+    ${wds.length?wds.map(w=>`<div style="background:var(--bg1);border-radius:var(--r-sm);padding:10px;margin-bottom:7px;font-size:11px;">
+      ${statusBadge(w.status)} <strong>$${fmt(w.amt,2)}</strong> via ${w.method} — ${w.ts}
+    </div>`).join(''):'<div style="color:var(--text2);font-size:12px;padding:8px 0;">No withdrawals.</div>'}
+    <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+      <button class="abtn abtn-credit" onclick="openCreditModalByEmail('${email}');closeModal('aUserModal');">💰 Credit Account</button>
+      <button class="abtn abtn-wa" onclick="adminWAUser('${email}','general')">💬 WhatsApp</button>
+    </div>
+  `;
+  openModal('aUserModal');
+}
+
+function adminWAUser(email, type){
+  const u=USERS[email]; if(!u) return;
+  const msgs={
+    deposit:`Hello ${u.name}! 👋\n\nWe received your deposit request on Cryptopronexus.\n\n✅ Please send your payment screenshot to confirm.\n\n📞 Admin: wa.me/${AD.settings.wa}`,
+    withdrawal:`Hello ${u.name}! 👋\n\nYour withdrawal request is being processed on Cryptopronexus.\n\nWe'll notify you once completed.\n\n📞 Admin: wa.me/${AD.settings.wa}`,
+    pw:`Hello ${u.name}! 👋\n\nYour Cryptopronexus login details:\n📧 Email: ${u.email}\n🔑 Password: ${u.pw}\n\n🔗 Login: ${window.location.href}`,
+    general:`Hello ${u.name}! 👋\n\nThis is Cryptopronexus support. How can we help you today?\n\n📞 Admin: wa.me/${AD.settings.wa}`
+  };
+  const phone=(u.phone||AD.settings.wa).replace(/\D/g,'');
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msgs[type]||msgs.general)}`,'_blank');
+}
+function openAdminWAUser(){
+  if(!S.user) return;
+  const u=S.user;
+  const msg=`Hello! I'm ${u.name} (${u.email}).\n\nI just submitted a deposit on Cryptopronexus and wanted to notify you.\n\n📱 Please verify and credit my Real Account.\n\nThank you!`;
+  window.open(`https://wa.me/${AD.settings.wa}?text=${encodeURIComponent(msg)}`,'_blank');
+}
+
+function changeAdminPw(){
+  const cur=$('curAdminPw').value, np=$('newAdminPw').value, np2=$('newAdminPw2').value;
+  if(cur!==AD.settings.pw){ showToast('Current password incorrect.','err'); return; }
+  if(np.length<8){ showToast('New password must be at least 8 characters.','err'); return; }
+  if(np!==np2){ showToast('Passwords do not match.','err'); return; }
+  AD.settings.pw=np; saveAdminData();
+  alog('Admin password changed.');
+  showToast('✅ Admin password updated!');
+  $('curAdminPw').value=''; $('newAdminPw').value=''; $('newAdminPw2').value='';
+}
+
+function resetAllDemo(){
+  Object.values(USERS).forEach(u=>{ if(u.demo) u.demo.bal=25; });
+  saveUsers(); alog('All demo balances reset to $25.');
+  showToast('✅ All demo balances reset to $25.','info');
+}
+
+// ── AUTH ──────────────────────────────────────────────────────
+function genRefCode(name){ return (name.substr(0,3).toUpperCase()+(Math.random()*9000+1000|0)); }
+
+function doSignup(e){
+  e.preventDefault();
+  const name=$('sName').value.trim();
+  const email=$('sEmail').value.trim().toLowerCase();
+  const phone=$('sPhone').value.trim();
+  const pw=$('sPw').value;
+  const pw2=$('sPw2').value;
+  const ref=$('sRef').value.trim();
+  const al=$('saAlert');
+  al.className='alert'; al.style.display='none';
+  if(pw!==pw2){ al.className='alert alert-err show'; al.style.display='block'; al.textContent='Passwords do not match!'; $('sPw').classList.add('err'); $('sPw2').classList.add('err'); return false; }
+  if(pw.length<6){ al.className='alert alert-err show'; al.style.display='block'; al.textContent='Password must be at least 6 characters.'; return false; }
+  if(USERS[email]){ al.className='alert alert-err show'; al.style.display='block'; al.textContent='Email already registered! Please login.'; return false; }
+
+  const refCode=genRefCode(name);
+  USERS[email]={name,email,phone,pw,refCode,referredBy:ref||null,registeredAt:now(),demo:{bal:25,inTrade:0,pl:0},real:{bal:0,inTrade:0,pl:0},pendingDeposit:null,pendingWithdrawal:null};
+
+  if(ref){
+    const refUser=Object.values(USERS).find(u=>u.refCode===ref.toUpperCase());
+    if(refUser){
+      if(!refUser.demo) refUser.demo={bal:25,inTrade:0,pl:0};
+      refUser.demo.bal=parseFloat((refUser.demo.bal+25).toFixed(2));
+      alog(`Referral bonus: $25 to ${refUser.email} for referring ${email}`);
+      const rb=$('refBanner'); if(rb){ $('refBannerName').textContent=name; rb.classList.add('show'); setTimeout(()=>rb.classList.remove('show'),9000); }
+    }
+  }
+  saveUsers();
+  alog(`New signup: ${name} (${email})`);
+  loginUser(USERS[email]);
+  showToast(`🎉 Welcome ${name}! Your $25 demo bonus is ready!`);
+  return false;
+}
+
+function doLogin(e){
+  e.preventDefault();
+  const email=$('lEmail').value.trim().toLowerCase();
+  const pw=$('lPw').value;
+  const al=$('laAlert');
+  al.className='alert'; al.style.display='none';
+  if(email===AD.settings.user&&pw===AD.settings.pw){ showAdmin(); return false; }
+  const u=USERS[email];
+  if(!u||u.pw!==pw){ al.className='alert alert-err show'; al.style.display='block'; al.textContent='Invalid email or password.'; $('lEmail').classList.add('err'); $('lPw').classList.add('err'); return false; }
+  loginUser(u);
+  showToast(`👋 Welcome back, ${u.name}!`);
+  return false;
+}
+
+function loginUser(u){
+  S.user=u;
+  S.demo={bal:u.demo?.bal||25, inTrade:0, pl:u.demo?.pl||0};
+  S.real={bal:u.real?.bal||0, inTrade:0, pl:u.real?.pl||0};
+  S.acc='demo';
+  S.pendingDeposit=u.pendingDeposit||null;
+  showLayer('L_dash');
+}
+
+function doLogout(){
+  if(S.user){ saveCurrentUser(); }
+  S.user=null; S.acc='demo';
+  S.demo={bal:25,inTrade:0,pl:0};
+  S.real={bal:0,inTrade:0,pl:0};
+  S.botActive=false; clearInterval(S.botInterval);
+  showLayer('L_welcome');
+  showToast('Logged out successfully.','info');
+}
+
+function saveCurrentUser(){
+  if(!S.user) return;
+  const u=USERS[S.user.email]; if(!u) return;
+  u.demo={bal:S.demo.bal, inTrade:S.demo.inTrade, pl:S.demo.pl};
+  u.real={bal:S.real.bal, inTrade:S.real.inTrade, pl:S.real.pl};
+  saveUsers();
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+function updateDashUI(){
+  if(!S.user) return;
+  const u=S.user;
+  const el=$('dName'); if(el) el.textContent=u.name;
+  const em=$('dEmail'); if(em) em.textContent=u.email;
+  const rc=$('dRefCode'); if(rc) rc.textContent=u.refCode||'—';
+
+  // Sync from stored user
+  const stored=USERS[u.email];
+  if(stored){
+    S.demo.bal=stored.demo?.bal??S.demo.bal;
+    S.real.bal=stored.real?.bal??S.real.bal;
+    S.pendingDeposit=stored.pendingDeposit||null;
+  }
+
+  updateBalWidget();
+
+  // Pending deposit banner
+  const pb=$('pendingBanner');
+  if(pb){
+    if(S.pendingDeposit){
+      pb.classList.add('show');
+      const pt=$('pendingBannerText');
+      if(pt) pt.textContent=`Your deposit of $${fmt(S.pendingDeposit.amt,2)} via ${S.pendingDeposit.method} is pending admin approval. Submitted: ${S.pendingDeposit.submittedAt}`;
+    } else { pb.classList.remove('show'); }
+  }
+
+  // Demo hint
+  const dh=$('demoHint');
+  if(dh) dh.style.display=S.acc==='demo'?'block':'none';
+
+  updatePriceDisplay('dash');
+}
+
+function updateBalWidget(){
+  const acc=S[S.acc];
+  const bl=$('balLbl'); if(bl) bl.textContent=S.acc==='demo'?'DEMO BALANCE':'REAL BALANCE';
+  const ba=$('balAmt'); if(ba) ba.textContent='$'+fmt(acc.bal,2);
+  const av=$('balAvail'); if(av) av.textContent='$'+fmt(acc.bal,2);
+  const bp=$('balProfit'); if(bp){ bp.textContent=(acc.pl>=0?'+':'')+fmt(acc.pl,2); bp.style.color=acc.pl>=0?'var(--green)':'var(--red)'; }
+  const dt=$('demoTab'); const rt=$('realTab');
+  if(dt) dt.className='acc-tab'+(S.acc==='demo'?' on':'');
+  if(rt) rt.className='acc-tab'+(S.acc==='real'?' on':'');
+}
+
+function switchAcc(type){
+  S.acc=type;
+  if(type==='real'&&S.real.bal<=0&&!S.pendingDeposit){
+    const db=$('depRequiredBanner');
+    if(db) db.classList.add('show');
+  } else {
+    const db=$('depRequiredBanner'); if(db) db.classList.remove('show');
+  }
+  updateBalWidget();
+  const dh=$('demoHint'); if(dh) dh.style.display=type==='demo'?'block':'none';
+}
+
+function hideDepBanner(){
+  const db=$('depRequiredBanner'); if(db) db.classList.remove('show');
+}
+
+// ── DEPOSIT ───────────────────────────────────────────────────
+let selDepMeth=null;
+function selDepMethod(method, btn){
+  selDepMeth=method;
+  document.querySelectorAll('.method-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('.pay-details').forEach(p=>p.classList.remove('on'));
+  const dp=$('dep-'+method); if(dp) dp.classList.add('on');
+}
+
+function doDeposit(e){
+  e.preventDefault();
+  if(!S.user){ showToast('Please login first.','err'); return false; }
+  const amt=parseFloat($('depAmt').value||0);
+  const proof=$('depProof').value.trim();
+  if(amt<10){ showToast('Minimum deposit is $10.','err'); return false; }
+  if(!selDepMeth){ showToast('Please select a payment method.','err'); return false; }
+  if(!proof){ showToast('Please provide transaction proof.','err'); return false; }
+
+  const depObj={amt, method:selDepMeth, proof, submittedAt:now()};
+  S.pendingDeposit=depObj;
+  const u=USERS[S.user.email];
+  if(u){ u.pendingDeposit=depObj; saveUsers(); }
+
+  // Auto-add to admin deposits
+  AD.deposits.push({id:'D'+Date.now(),name:S.user.name,email:S.user.email,phone:S.user.phone||'—',amt,method:selDepMeth,proof,submittedAt:now(),status:'pending',creditedAmt:0,note:''});
+  saveAdminData();
+  alog(`Deposit submitted: ${S.user.email} $${amt} via ${selDepMeth}`);
+
+  showToast(`✅ Deposit submitted!\n💬 Please WhatsApp admin with payment proof.\nYour Real Account will be credited within 10 minutes.`,'ok',7000);
+
+  // Open WA with deposit notification
+  setTimeout(()=>{
+    const msg=`🔔 *New Deposit Request*\n\nHello Admin!\n\n👤 *Name:* ${S.user.name}\n📧 *Email:* ${S.user.email}\n📱 *Phone:* ${S.user.phone||'—'}\n💵 *Amount:* $${fmt(amt,2)}\n💳 *Method:* ${selDepMeth}\n📝 *Proof:* ${proof}\n⏰ *Time:* ${now()}\n\nPlease verify and credit the Real Account.`;
+    window.open(`https://wa.me/${AD.settings.wa}?text=${encodeURIComponent(msg)}`,'_blank');
+  },1200);
+
+  showLayer('L_dash');
+  return false;
+}
+
+// ── WITHDRAWAL ────────────────────────────────────────────────
+let selWdMeth=null;
+function selWdMethod(method,btn){
+  selWdMeth=method;
+  document.querySelectorAll('#L_withdraw .method-btn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.querySelectorAll('#L_withdraw .pay-details').forEach(p=>p.classList.remove('on'));
+  const dp=$('wd-'+method); if(dp) dp.classList.add('on');
+}
+
+function updateWdLayer(){
+  const wb=$('wdBal'); if(wb) wb.textContent='$'+fmt(S.real.bal,2);
+}
+
+function doWithdraw(e){
+  e.preventDefault();
+  if(!S.user){ showToast('Please login first.','err'); return false; }
+  if(S.real.bal<50){ showToast('Minimum withdrawal is $50. Your real balance is $'+fmt(S.real.bal,2),'err'); return false; }
+  const amt=parseFloat($('wdAmt').value||0);
+  if(amt<50){ showToast('Minimum withdrawal is $50.','err'); return false; }
+  if(amt>S.real.bal){ showToast('Insufficient real balance.','err'); return false; }
+  if(!selWdMeth){ showToast('Please select withdrawal method.','err'); return false; }
+
+  let acct='—';
+  if(selWdMeth==='mpesa') acct=$('wdMpesa').value;
+  if(selWdMeth==='bank') acct=`${$('wdBankName').value} — ${$('wdBankAcc').value} (${$('wdBankAccName').value})`;
+  if(selWdMeth==='crypto') acct=$('wdCrypto').value;
+
+  const fee=amt*0.02;
+  const net=amt-fee;
+  S.real.bal=parseFloat((S.real.bal-amt).toFixed(2));
+  const u=USERS[S.user.email]; if(u){ if(!u.real) u.real={bal:0}; u.real.bal=S.real.bal; }
+
+  const wdObj={id:'W'+Date.now(),name:S.user.name,email:S.user.email,phone:S.user.phone||'—',amt,method:selWdMeth,acct,ts:now(),status:'pending'};
+  if(u){ u.pendingWithdrawal=wdObj; }
+  AD.withdrawals.push(wdObj);
+  saveUsers(); saveAdminData();
+  alog(`Withdrawal request: ${S.user.email} $${amt} via ${selWdMeth}`);
+
+  showToast(`💸 Withdrawal of $${fmt(net,2)} submitted!\nProcessing: 5–30 minutes.`,'ok',5000);
+  setTimeout(()=>{
+    const msg=`💸 *Withdrawal Request*\n\n👤 *Name:* ${S.user.name}\n📧 *Email:* ${S.user.email}\n💵 *Amount:* $${fmt(amt,2)}\n💳 *Method:* ${selWdMeth}\n🏦 *Account:* ${acct}\n⏰ *Time:* ${now()}`;
+    window.open(`https://wa.me/${AD.settings.wa}?text=${encodeURIComponent(msg)}`,'_blank');
+  },1000);
+  showLayer('L_dash');
+  return false;
+}
+
+// ── PROFILE ───────────────────────────────────────────────────
+function loadProfile(){
+  if(!S.user) return;
+  const u=S.user;
+  const fields={prName:'name',prEmail:'email',prPhone:'phone'};
+  Object.entries(fields).forEach(([id,key])=>{ const el=$(id); if(el) el.value=u[key]||''; });
+  const pi=$('prId'); if(pi) pi.textContent=u.email;
+  const pj=$('prJoined'); if(pj) pj.textContent=u.registeredAt||'—';
+  const prc=$('prRefCode'); if(prc) prc.textContent=u.refCode||'—';
+}
+function doUpdateProfile(e){
+  e.preventDefault();
+  if(!S.user) return false;
+  const u=USERS[S.user.email]; if(!u) return false;
+  u.name=$('prName').value.trim();
+  u.email=$('prEmail').value.trim().toLowerCase();
+  u.phone=$('prPhone').value.trim();
+  const newpw=$('prPw').value;
+  if(newpw){ if(newpw.length<6){ showToast('Password must be at least 6 chars.','err'); return false; } u.pw=newpw; }
+  S.user=u; saveUsers();
+  showToast('✅ Profile updated!');
+  return false;
+}
+
+// ── REFERRAL ──────────────────────────────────────────────────
+function buildReferral(){
+  if(!S.user) return;
+  const link=`${window.location.href.split('?')[0]}?ref=${S.user.refCode}`;
+  const rl=$('refLink'); if(rl) rl.textContent=link;
+  const refs=Object.values(USERS).filter(u=>u.referredBy===S.user.refCode);
+  const earned=AD.deposits.filter(d=>refs.find(r=>r.email===d.email)&&d.status==='credited').reduce((s,d)=>s+(d.creditedAmt||0)*0.1,0);
+  const el=$('refTotal'); if(el) el.textContent=refs.length;
+  const ee=$('refEarned'); if(ee) ee.textContent='$'+fmt(earned,2);
+  const ra=$('refActive'); if(ra) ra.textContent=refs.filter(r=>(r.real?.bal||0)>0).length;
+  const rs=$('refShares'); if(rs) rs.textContent=Math.floor(Math.random()*20)+refs.length;
+}
+function copyRefLink(){
+  if(!S.user) return;
+  const link=`${window.location.href.split('?')[0]}?ref=${S.user.refCode}`;
+  copyText(link);
+}
+function shareWA(){ if(!S.user) return; window.open(`https://wa.me/?text=${encodeURIComponent('Join me on Cryptopronexus and get $25 FREE bonus! 🚀 '+window.location.href+'?ref='+S.user.refCode)}`,'_blank'); }
+function shareTG(){ if(!S.user) return; window.open(`https://t.me/share/url?url=${encodeURIComponent(window.location.href+'?ref='+S.user.refCode)}&text=${encodeURIComponent('Join Cryptopronexus & get $25 FREE! 🚀')}`,'_blank'); }
+function shareFB(){ if(!S.user) return; window.open(`https://facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href+'?ref='+S.user.refCode)}`,'_blank'); }
+function shareTW(){ if(!S.user) return; window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent('Join Cryptopronexus and get $25 FREE signup bonus! 🚀')}&url=${encodeURIComponent(window.location.href+'?ref='+S.user.refCode)}`,'_blank'); }
+
+// Check for ref code on load
+(()=>{ const p=new URLSearchParams(window.location.search); const ref=p.get('ref'); if(ref&&$('sRef')) $('sRef').value=ref; })();
+
+// ── CHARTS ────────────────────────────────────────────────────
+const charts={};
+function buildChart(canvasId, height, showVolume){
+  const canvas=$(canvasId); if(!canvas) return;
+  canvas.height=height;
+  const ctx=canvas.getContext('2d');
+  const W=canvas.offsetWidth||400, H=height;
+  canvas.width=W;
+  const pts=80;
+  let base=98000;
+  const data=[];
+  for(let i=0;i<pts;i++){ base+=rnd(-600,600); if(base<90000) base=90000; data.push(base); }
+  charts[canvasId]={ctx,data,W,H,showVolume};
+  drawChart(canvasId);
+  if(charts[canvasId].interval) clearInterval(charts[canvasId].interval);
+  charts[canvasId].interval=setInterval(()=>{
+    const last=charts[canvasId].data[charts[canvasId].data.length-1];
+    const next=last+rnd(-300,300);
+    charts[canvasId].data.push(Math.max(85000,next));
+    if(charts[canvasId].data.length>pts) charts[canvasId].data.shift();
+    drawChart(canvasId);
+    if(canvasId==='dashChart'||canvasId==='trChart'||canvasId==='pubChart') updatePriceDisplay(canvasId==='pubChart'?'pub':canvasId==='trChart'?'tr':'dash');
+  },1800);
+}
+
+function drawChart(id){
+  const c=charts[id]; if(!c) return;
+  const {ctx,data,W,H}=c;
+  ctx.clearRect(0,0,W,H);
+  const min=Math.min(...data)*0.998, max=Math.max(...data)*1.002;
+  const toY=v=>H-((v-min)/(max-min))*(H*0.82)-H*0.06;
+  const toX=(i,n)=>i/(n-1)*W;
+
+  // Grid
+  ctx.strokeStyle='rgba(43,49,57,0.5)'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){ const y=H*0.06+i*(H*0.82/4); ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Gradient fill
+  const grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'rgba(14,203,129,0.22)');
+  grad.addColorStop(1,'rgba(14,203,129,0)');
+  ctx.beginPath();
+  data.forEach((v,i)=>{ const x=toX(i,data.length), y=toY(v); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+  ctx.fillStyle=grad; ctx.fill();
+
+  // Line
+  ctx.beginPath(); ctx.strokeStyle='#0ECB81'; ctx.lineWidth=2.2; ctx.lineJoin='round';
+  data.forEach((v,i)=>{ const x=toX(i,data.length), y=toY(v); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+  ctx.stroke();
+
+  // Last price dot
+  const lx=toX(data.length-1,data.length), ly=toY(data[data.length-1]);
+  ctx.beginPath(); ctx.arc(lx,ly,5,0,Math.PI*2);
+  ctx.fillStyle='#0ECB81'; ctx.fill();
+  ctx.strokeStyle='rgba(14,203,129,0.4)'; ctx.lineWidth=7;
+  ctx.beginPath(); ctx.arc(lx,ly,9,0,Math.PI*2); ctx.stroke();
+
+  // Price labels
+  ctx.fillStyle='rgba(132,142,156,0.65)'; ctx.font='10px monospace';
+  for(let i=0;i<=4;i++){
+    const v=min+(max-min)*(1-i/4);
+    const y=H*0.06+i*(H*0.82/4);
+    ctx.fillText('$'+fmt(v,0),4,y-2);
+  }
+}
+
+function setTF(prefix,tf,btn){
+  document.querySelectorAll(`#L_${prefix==='pub'?'charts':prefix==='tr'?'trade':'dash'} .tf-btn`).forEach(b=>b.classList.remove('on'));
+  if(btn) btn.classList.add('on');
+  const id=prefix==='pub'?'pubChart':prefix==='tr'?'trChart':'dashChart';
+  if(charts[id]) { clearInterval(charts[id].interval); delete charts[id]; }
+  buildChart(id, prefix==='pub'?380:prefix==='tr'?340:175, prefix==='pub'||prefix==='tr');
+}
+
+function updatePriceDisplay(prefix){
+  let p=PRICES.BTCUSDT+rnd(-200,200);
+  const chg=CHANGES.BTCUSDT+rnd(-0.1,0.1);
+  PRICES.BTCUSDT=Math.max(85000,p);
+  if(prefix==='pub'){ const el=$('pubPrice'); if(el) el.textContent='$'+fmt(PRICES.BTCUSDT,2); const ce=$('pubChg'); if(ce){ ce.textContent=(chg>=0?'+':'')+chg.toFixed(2)+'%'; ce.className='chg-pill '+(chg>=0?'chg-up':'chg-dn'); } }
+  if(prefix==='tr'){ const el=$('trPrice'); if(el) el.textContent='$'+fmt(PRICES.BTCUSDT,2); const ce=$('trChg'); if(ce){ ce.textContent=(chg>=0?'+':'')+chg.toFixed(2)+'%'; ce.className='chg-pill '+(chg>=0?'chg-up':'chg-dn'); } }
+  if(prefix==='dash'){ const el=$('dashBTCPrice'); if(el) el.textContent='$'+fmt(PRICES.BTCUSDT,2); }
+}
+
+// ── ORDER BOOK ────────────────────────────────────────────────
+function buildOB(){
+  const asks=$('trAsks'), bids=$('trBids'), spread=$('trSpread'); if(!asks||!bids) return;
+  const px=PRICES.BTCUSDT;
+  let askHtml='', bidHtml='';
+  for(let i=8;i>=1;i--){
+    const p=(px+i*12+rnd(0,5)).toFixed(2);
+    const q=rnd(0.01,2).toFixed(4);
+    const tot=(p*q/1000).toFixed(3);
+    const pct=rnd(20,100);
+    askHtml+=`<div class="ob-row ob-ask"><span class="ob-px">${p}</span><span class="ob-qty">${q}</span><span class="ob-tot">${tot}K</span><span class="ob-fill" style="width:${pct}%"></span></div>`;
+  }
+  for(let i=1;i<=8;i++){
+    const p=(px-i*12-rnd(0,5)).toFixed(2);
+    const q=rnd(0.01,2).toFixed(4);
+    const tot=(p*q/1000).toFixed(3);
+    const pct=rnd(20,100);
+    bidHtml+=`<div class="ob-row ob-bid"><span class="ob-px">${p}</span><span class="ob-qty">${q}</span><span class="ob-tot">${tot}K</span><span class="ob-fill" style="width:${pct}%"></span></div>`;
+  }
+  asks.innerHTML=askHtml; bids.innerHTML=bidHtml;
+  if(spread){ const sp=rnd(1,5).toFixed(2); spread.innerHTML=`Spread <em>$${sp}</em>`; }
+  setInterval(()=>{
+    if(!document.querySelector('#L_trade.active')) return;
+    buildOB(); updateTradeUI();
+  },2000);
+}
+
+// ── TRADING ───────────────────────────────────────────────────
+function setBS(side){
+  S.trSide=side;
+  const bt=$('buyTab'), st=$('sellTab'), eb=$('execBtn');
+  if(bt) bt.className='bs-tab buy'+(side==='buy'?' on':'');
+  if(st) st.className='bs-tab sell'+(side==='sell'?' on':'');
+  if(eb){ eb.className='exec-btn '+(side==='buy'?'exec-buy':'exec-sell'); eb.textContent=(side==='buy'?'▲ BUY':'▼ SELL')+' BTC/USDT'; }
+  updateTradeCalc();
+}
+function setLev(v){ S.leverage=+v; const el=$('levVal'); if(el) el.textContent=v+'x'; updateTradeCalc(); }
+function setTradePct(pct){ const bal=S[S.acc].bal; const el=$('trAmt'); if(el){ el.value=fmt(bal*pct/100,2); updateTradeCalc(); } }
+function updateTradeUI(){
+  const av=$('trAvail'); if(av) av.textContent='$'+fmt(S[S.acc].bal,2);
+  updateTradeCalc();
+  buildPosTable();
+}
+function updateTradeCalc(){
+  const amt=parseFloat($('trAmt')?.value||0);
+  const ps=$('posSize'); if(ps) ps.textContent='$'+fmt(amt*S.leverage,2);
+  const ep=$('entryPx'); if(ep) ep.textContent='$'+fmt(PRICES.BTCUSDT,2);
+  const av=$('trAvail'); if(av) av.textContent='$'+fmt(S[S.acc].bal,2);
+}
+function execTrade(){
+  if(!S.user){ showToast('Please login first.','err'); return; }
+  const amt=parseFloat($('trAmt')?.value||0);
+  if(amt<1){ showToast('Minimum trade is $1.','err'); return; }
+  const acc=S[S.acc];
+  if(amt>acc.bal){ showToast('Insufficient balance.','err'); return; }
+  const pos={id:Date.now(),side:S.trSide,amt,lev:S.leverage,entryPx:PRICES.BTCUSDT,posSize:amt*S.leverage,acc:S.acc,pair:'BTC/USDT',openTime:ts(),pnl:0};
+  S.positions.push(pos);
+  acc.bal=parseFloat((acc.bal-amt).toFixed(2));
+  saveCurrentUser();
+  buildPosTable();
+  updateTradeCalc();
+  showToast(`${S.trSide==='buy'?'▲ BUY':'▼ SELL'} order placed! $${fmt(amt,2)} × ${S.leverage}x`);
+  setTimeout(()=>closePosition(pos.id,true),rnd(8000,25000));
+}
+function buildPosTable(){
+  const el=$('openPos'); if(!el) return;
+  const myPos=S.positions.filter(p=>p.status!=='closed');
+  const pc=$('posCount'); if(pc) pc.textContent=myPos.length;
+  if(!myPos.length){ el.innerHTML='<div style="font-size:12px;color:var(--text2);padding:6px 0;">No open positions.</div>'; return; }
+  el.innerHTML=myPos.map(p=>{
+    const pnl=(PRICES.BTCUSDT-p.entryPx)/p.entryPx*p.posSize*(p.side==='buy'?1:-1);
+    p.pnl=pnl;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px;background:var(--bg3);border-radius:var(--r-sm);margin-bottom:7px;flex-wrap:wrap;gap:7px;">
+      <div style="font-size:12px;"><span style="color:${p.side==='buy'?'var(--green)':'var(--red)'};">${p.side==='buy'?'▲':'▼'} ${p.pair}</span><span style="font-size:10px;color:var(--text2);margin-left:7px;">${p.lev}x</span></div>
+      <div style="font-size:11px;font-family:monospace;color:var(--text2);">Entry: $${fmt(p.entryPx,2)}</div>
+      <div style="font-size:12px;font-weight:700;color:${pnl>=0?'var(--green)':'var(--red)'};">${pnl>=0?'+':''}$${fmt(pnl,2)}</div>
+      <button class="abtn" style="background:rgba(246,70,93,.12);color:var(--red);border:1px solid rgba(246,70,93,.25);font-size:10px;" onclick="closePosition(${p.id},false)">Close</button>
+    </div>`;
+  }).join('');
+}
+function closePosition(id, auto){
+  const pos=S.positions.find(p=>p.id===id); if(!pos||pos.status==='closed') return;
+  pos.status='closed';
+  const px=PRICES.BTCUSDT+(auto?rnd(-200,400):0);
+  const pnl=(px-pos.entryPx)/pos.entryPx*pos.posSize*(pos.side==='buy'?1:-1);
+  const win=pnl>=0;
+  const acc=S[pos.acc];
+  acc.bal=parseFloat((acc.bal+pos.amt+(win?Math.abs(pnl)*0.7:-Math.abs(pnl)*0.5)).toFixed(2));
+  if(acc.bal<0) acc.bal=0;
+  acc.pl=parseFloat((acc.pl+pnl).toFixed(2));
+  S.tradeHistory.unshift({time:ts(),pair:pos.pair,side:pos.side,entry:pos.entryPx,exit:px,pnl,result:win?'WIN':'LOSS',lev:pos.lev,acc:pos.acc});
+  saveCurrentUser();
+  buildPosTable();
+  updateTradeCalc();
+  updateBalWidget();
+  buildRecentTrades();
+  if(!auto) showToast(`${win?'✅ PROFIT':'❌ LOSS'}: ${pnl>=0?'+':''}$${fmt(pnl,2)}`,(win?'ok':'err'));
+}
+function buildRecentTrades(){
+  const el=$('recentTrades'); if(!el) return;
+  if(!S.tradeHistory.length){ el.innerHTML='<div style="color:var(--text2);padding:6px 0;">No trades yet.</div>'; return; }
+  el.innerHTML=S.tradeHistory.slice(0,15).map(t=>`<div style="display:flex;justify-content:space-between;padding:5px 3px;border-bottom:1px solid var(--bg4);">
+    <span style="color:${t.side==='buy'?'var(--green)':'var(--red)'};">${t.side==='buy'?'▲':'▼'}</span>
+    <span>${t.pair}</span>
+    <span style="font-family:monospace;">${t.lev}x</span>
+    <span style="color:${t.pnl>=0?'var(--green)':'var(--red)'};">${t.pnl>=0?'+':''}$${fmt(t.pnl,2)}</span>
+    <span style="color:${t.result==='WIN'?'var(--green)':'var(--red)'};font-size:10px;">${t.result}</span>
+    <span style="color:var(--text3);">${t.time}</span>
+  </div>`).join('');
+}
+
+// ── HISTORY ───────────────────────────────────────────────────
+function buildHistory(){
+  const el=$('historyList'); if(!el) return;
+  const hist=[...S.tradeHistory,...(AD.deposits.filter(d=>d.email===S.user?.email).map(d=>({type:'deposit',amt:d.amt,method:d.method,status:d.status,time:d.submittedAt}))),...(AD.withdrawals.filter(w=>w.email===S.user?.email).map(w=>({type:'withdrawal',amt:w.amt,method:w.method,status:w.status,time:w.ts})))].slice(0,30);
+  if(!hist.length){ el.innerHTML='<div style="text-align:center;padding:30px;color:var(--text2);">No activity yet. Start trading!</div>'; return; }
+  el.innerHTML=hist.map(h=>{
+    if(h.type==='deposit') return `<div class="history-item"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px;"><div><div style="font-weight:700;color:var(--green);">💰 Deposit — ${h.method}</div><div style="font-size:11px;color:var(--text2);">${h.time}</div></div><div style="text-align:right;">${statusBadge(h.status)}<div style="font-size:19px;font-weight:700;color:var(--green);">+$${fmt(h.amt,2)}</div></div></div></div>`;
+    if(h.type==='withdrawal') return `<div class="history-item"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px;"><div><div style="font-weight:700;color:var(--red);">💸 Withdrawal — ${h.method}</div><div style="font-size:11px;color:var(--text2);">${h.time}</div></div><div style="text-align:right;">${statusBadge(h.status)}<div style="font-size:19px;font-weight:700;color:var(--red);">-$${fmt(h.amt,2)}</div></div></div></div>`;
+    return `<div class="history-item"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px;"><div><div style="font-weight:700;color:${h.side==='buy'?'var(--green)':'var(--red)'};">${h.side==='buy'?'▲ BUY':'▼ SELL'} ${h.pair} ${h.lev}x</div><div style="font-size:11px;color:var(--text2);">Entry: $${fmt(h.entry,2)} → Exit: $${fmt(h.exit,2)} | ${h.time}</div></div><div style="text-align:right;"><div style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:4px;${h.result==='WIN'?'background:rgba(14,203,129,.12);color:var(--green);':'background:rgba(246,70,93,.12);color:var(--red);'}">${h.result}</div><div style="font-size:19px;font-weight:700;color:${h.pnl>=0?'var(--green)':'var(--red)'};">${h.pnl>=0?'+':''}$${fmt(h.pnl,2)}</div></div></div></div>`;
+  }).join('');
+}
+
+// ── AI BOTS ───────────────────────────────────────────────────
+const BOT_DEFS=[
+  {name:'BTC Scalper',icon:'₿',desc:'High-frequency BTC scalping using EMA cross strategy.',win:74,pairs:['BTC/USDT'],minBal:25,style:'Scalping'},
+  {name:'ETH Swing',icon:'Ξ',desc:'Medium-term ETH swing trades with Bollinger Bands.',win:68,pairs:['ETH/USDT'],minBal:25,style:'Swing'},
+  {name:'Multi-Coin AI',icon:'🤖',desc:'AI-driven signals across top 10 cryptocurrencies.',win:71,pairs:['BTC','ETH','SOL','BNB'],minBal:25,style:'AI Mixed'},
+  {name:'Arbitrage Pro',icon:'⚡',desc:'Cross-exchange arbitrage opportunities 24/7.',win:82,pairs:['Multiple'],minBal:25,style:'Arbitrage'},
+  {name:'DeFi Yield',icon:'🌊',desc:'Yield farming strategy targeting 15–25% monthly.',win:77,pairs:['DeFi Tokens'],minBal:25,style:'Yield'},
+  {name:'SOL Speed',icon:'◎',desc:'Ultra-fast Solana network trading with low fees.',win:69,pairs:['SOL/USDT'],minBal:25,style:'HFT'},
+];
+function buildBotCards(){
+  const bg=$('botCards'); if(!bg) return;
+  bg.innerHTML=BOT_DEFS.map((b,i)=>`<div class="bot-card ${S.botSel===i?'border-color:var(--green);':''}" onclick="selBot(${i})" id="botCard${i}">
+    <div style="font-size:34px;margin-bottom:9px;">${b.icon}</div>
+    <div style="font-size:15px;font-weight:800;margin-bottom:5px;">${b.name}</div>
+    <div style="font-size:11px;color:var(--text2);margin-bottom:13px;line-height:1.6;">${b.desc}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+      <div style="background:rgba(14,203,129,.09);padding:8px;border-radius:var(--r-sm);text-align:center;"><div style="font-size:9px;color:var(--text2);margin-bottom:2px;">WIN RATE</div><div style="font-size:16px;font-weight:700;color:var(--green);">${b.win}%</div></div>
+      <div style="background:rgba(0,217,255,.08);padding:8px;border-radius:var(--r-sm);text-align:center;"><div style="font-size:9px;color:var(--text2);margin-bottom:2px;">STYLE</div><div style="font-size:11px;font-weight:700;color:var(--blue);">${b.style}</div></div>
+    </div>
+    ${S.botSel===i?'<div style="margin-top:11px;text-align:center;font-size:11px;font-weight:700;color:var(--green);">✅ Selected</div>':''}
+  </div>`).join('');
+}
+function selBot(i){ S.botSel=i; buildBotCards(); }
+function updateBotMode(){
+  const bm=$('botModeBox'); if(!bm) return;
+  const acc=S[S.acc];
+  const isReal=S.acc==='real';
+  bm.style.cssText=isReal?'background:rgba(14,203,129,.1);border:2px solid rgba(14,203,129,.25);':'background:rgba(0,217,255,.06);border:2px solid rgba(0,217,255,.18);';
+  bm.innerHTML=isReal?`<span style="color:var(--green);">💎 <strong>REAL MODE</strong> — Trading with real funds ($${fmt(acc.bal,2)} balance). Profits are withdrawable!</span>`:`<span style="color:var(--blue);">📊 <strong>DEMO MODE</strong> — Practicing with virtual funds ($${fmt(acc.bal,2)}). <a onclick="switchAcc('real');updateBotMode();" style="cursor:pointer;text-decoration:underline;color:var(--green);">Switch to Real</a></span>`;
+  const nfb=$('noFundsBox'); if(nfb) nfb.style.display=(isReal&&acc.bal<=0)?'block':'none';
+  const bw=$('botWidget'); if(bw) bw.style.display=S.botActive?'block':'none';
+  const btc=$('botTradesCard'); if(btc) btc.style.display=S.botActive?'block':'none';
+}
+function toggleBot(){
+  if(!S.user){ showToast('Login required.','err'); return; }
+  const acc=S[S.acc];
+  if(S.acc==='real'&&acc.bal<=0){ showToast('No real balance. Please deposit funds.','err'); return; }
+  if(S.botActive){ stopBot(); } else { startBot(); }
+}
+function startBot(){
+  S.botActive=true; S.botCount=0; S.botWins=0; S.botProfit=0; S.botTrades=[];
+  const btn=$('botToggleBtn'); if(btn){ btn.textContent='🛑 STOP BOT'; btn.style.background='linear-gradient(135deg,var(--red),var(--red2))'; }
+  const bw=$('botWidget'); if(bw) bw.style.display='block';
+  const btc=$('botTradesCard'); if(btc) btc.style.display='block';
+  const wn=$('botWidgetName'); if(wn) wn.textContent=BOT_DEFS[S.botSel].name+' — RUNNING';
+  showToast('🤖 '+BOT_DEFS[S.botSel].name+' started!');
+  alog(`Bot started: ${BOT_DEFS[S.botSel].name} on ${S.acc} account by ${S.user?.email}`);
+  S.botInterval=setInterval(runBotTrade,5000);
+  runBotTrade();
+}
+function stopBot(){
+  S.botActive=false; clearInterval(S.botInterval);
+  const btn=$('botToggleBtn'); if(btn){ btn.textContent='🚀 START BOT TRADING'; btn.style.background=''; }
+  showToast('🛑 Bot stopped. P/L: '+(S.botProfit>=0?'+':'')+'$'+fmt(S.botProfit,2),(S.botProfit>=0?'ok':'warn'));
+  const wn=$('botWidgetName'); if(wn) wn.textContent=BOT_DEFS[S.botSel].name+' — STOPPED';
+}
+function runBotTrade(){
+  if(!S.botActive) return;
+  const acc=S[S.acc];
+  const bot=BOT_DEFS[S.botSel];
+  const tradeAmt=Math.min(acc.bal*0.08, Math.max(2, acc.bal*0.05));
+  if(tradeAmt<0.5) return;
+  const win=Math.random()*100<bot.win;
+  const entryPx=PRICES.BTCUSDT;
+  const exitPx=win?entryPx*(1+rnd(0.003,0.015)):entryPx*(1-rnd(0.002,0.009));
+  const pnl=win?tradeAmt*rnd(0.04,0.18):-(tradeAmt*rnd(0.02,0.07));
+  S.botCount++; if(win) S.botWins++;
+  S.botProfit+=pnl; S.botProfit=parseFloat(S.botProfit.toFixed(2));
+  acc.bal=parseFloat((acc.bal+pnl).toFixed(2));
+  if(acc.bal<0) acc.bal=0;
+  acc.pl=parseFloat(((acc.pl||0)+pnl).toFixed(2));
+  S.tradeHistory.unshift({time:ts(),pair:pick(bot.pairs)+'/USDT',side:pick(['buy','sell']),entry:entryPx,exit:exitPx,pnl,result:win?'WIN':'LOSS',lev:1,acc:S.acc,bot:true});
+  S.botTrades.unshift({time:ts(),pair:pick(bot.pairs)+'/USDT',side:pick(['buy','sell']),entry:fmt(entryPx,2),exit:fmt(exitPx,2),pnl,result:win?'WIN':'LOSS',mode:S.acc});
+  if(S.botTrades.length>30) S.botTrades.pop();
+  const btr=$('botTrades'); if(btr) btr.textContent=S.botCount;
+  const bwr=$('botWR'); if(bwr) bwr.textContent=((S.botWins/S.botCount)*100).toFixed(0)+'%';
+  const bpl=$('botPL'); if(bpl){ bpl.textContent=(S.botProfit>=0?'+':'')+'$'+fmt(S.botProfit,2); bpl.style.color=S.botProfit>=0?'var(--green)':'var(--red)'; }
+  const btt=$('botTradesTitle'); if(btt) btt.textContent=`${win?'🟢':'🔴'} ${S.acc.toUpperCase()} | Last: ${win?'WIN':'LOSS'} ${pnl>=0?'+':''}$${fmt(pnl,2)}`;
+  renderBotTradeTable();
+  saveCurrentUser();
+  updateBalWidget();
+  if(!S.depPromptShown&&S.acc==='demo'&&S.botProfit>2.5&&S.botCount>3){
+    S.depPromptShown=true;
+    setTimeout(()=>{ const db=$('depRequiredBanner'); if(db) db.classList.add('show'); },2000);
+  }
+}
+function renderBotTradeTable(){
+  const el=$('botTradeBody'); if(!el) return;
+  el.innerHTML=S.botTrades.slice(0,20).map(t=>`<tr>
+    <td style="color:var(--text3);">${t.time}</td>
+    <td style="font-weight:600;">${t.pair}</td>
+    <td style="color:${t.side==='buy'?'var(--green)':'var(--red)'};">${t.side==='buy'?'▲':'▼'} ${t.side.toUpperCase()}</td>
+    <td style="font-family:monospace;">$${t.entry}</td>
+    <td style="font-family:monospace;">$${t.exit}</td>
+    <td style="color:${t.pnl>=0?'var(--green)':'var(--red)'};font-family:monospace;font-weight:700;">${t.pnl>=0?'+':''}$${fmt(t.pnl,2)}</td>
+    <td><span style="padding:2px 7px;border-radius:4px;font-size:10px;font-weight:700;${t.result==='WIN'?'background:rgba(14,203,129,.15);color:var(--green);':'background:rgba(246,70,93,.15);color:var(--red);'}">${t.result}</span></td>
+    <td><span style="font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;${t.mode==='real'?'background:rgba(14,203,129,.1);color:var(--green);':'background:rgba(0,217,255,.08);color:var(--blue);'}">${t.mode.toUpperCase()}</span></td>
+  </tr>`).join('');
+}
+
+// ── REVIEWS ───────────────────────────────────────────────────
+const REVIEWS_DATA=[
+  {name:'James K.',loc:'Nairobi, Kenya',stars:5,text:'Incredible platform! Made $3,200 in my first month. The AI bots are genuinely impressive.',profit:'+$3,200',avatar:'👨🏾'},
+  {name:'Grace M.',loc:'Lagos, Nigeria',stars:5,text:'Deposited $500, now have $2,800 after 3 months. Admin is very responsive on WhatsApp!',profit:'+$2,300',avatar:'👩🏾'},
+  {name:'David L.',loc:'London, UK',stars:5,text:'The chart tools and leverage options are professional-grade. Best crypto platform I\'ve used.',profit:'+$5,100',avatar:'👨🏻'},
+  {name:'Sarah W.',loc:'Johannesburg, SA',stars:5,text:'Love how easy deposits and withdrawals are. Got my money within 30 minutes!',profit:'+$1,800',avatar:'👩🏻'},
+  {name:'Michael O.',loc:'Ghana',stars:5,text:'Started with $200 demo, now trading real with $1,500. The bots do all the work!',profit:'+$890',avatar:'👨🏿'},
+  {name:'Amina F.',loc:'Dar es Salaam, TZ',stars:5,text:'Referred 8 friends and earned $400 in commissions alone. Great referral program!',profit:'+$1,200',avatar:'👩🏿'},
+];
+function buildReviews(){
+  const rg=$('reviewsGrid'); if(!rg) return;
+  rg.innerHTML=REVIEWS_DATA.map(r=>`<div class="rev-card">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:11px;">
+      <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--blue));display:flex;align-items:center;justify-content:center;font-size:22px;">${r.avatar}</div>
+      <div><div style="font-weight:700;">${r.name}</div><div style="font-size:11px;color:var(--text2);">📍 ${r.loc}</div></div>
+      <div style="margin-left:auto;background:rgba(14,203,129,.12);color:var(--green);padding:4px 10px;border-radius:var(--r-full);font-size:12px;font-weight:800;">${r.profit}</div>
+    </div>
+    <div class="stars">${'⭐'.repeat(r.stars)}</div>
+    <div style="font-size:13px;color:var(--text);line-height:1.7;margin-top:8px;">"${r.text}"</div>
+  </div>`).join('');
+}
+
+// ── WELCOME PAGE ──────────────────────────────────────────────
+function buildLiveTicker(){
+  const el=$('liveTicker'); if(!el) return;
+  const traders=[
+    {n:'Alex K.',p:'+$2,847.50',flag:'🇰🇪',av:'👨'},
+    {n:'Grace M.',p:'+$1,203.00',flag:'🇳🇬',av:'👩'},
+    {n:'James W.',p:'+$4,521.75',flag:'🇬🇧',av:'👨'},
+    {n:'Sarah O.',p:'+$987.25',flag:'🇿🇦',av:'👩'},
+    {n:'David N.',p:'+$3,102.00',flag:'🇬🇭',av:'👨'},
+    {n:'Amina F.',p:'+$756.50',flag:'🇹🇿',av:'👩'},
+    {n:'Peter K.',p:'+$5,890.00',flag:'🇺🇬',av:'👨'},
+    {n:'Lydia R.',p:'+$2,340.00',flag:'🇷🇼',av:'👩'},
+  ];
+  el.innerHTML=[...traders,...traders].map(t=>`<div class="trader-chip">
+    <div class="trader-av">${t.av}</div>
+    <div><div class="trader-name">${t.n} ${t.flag}</div><div class="trader-profit">${t.p}</div></div>
+  </div>`).join('');
+}
+function buildTopWinners(){
+  const tg=$('topWinnersGrid'); if(!tg) return;
+  const winners=[
+    {n:'Alex Kimani',av:'🏆',loc:'Kenya',profit:'$12,450',wr:'84%',trades:342,rank:1},
+    {n:'Grace Mwangi',av:'💎',loc:'Nigeria',profit:'$9,870',wr:'79%',trades:287,rank:2},
+    {n:'James Wilson',av:'🚀',loc:'UK',profit:'$8,320',wr:'76%',trades:215,rank:3},
+  ];
+  tg.innerHTML=winners.map(w=>`<div class="winner-card">
+    <div class="winner-rank">${w.rank}</div>
+    <div class="winner-av">${w.av}</div>
+    <div style="font-size:16px;font-weight:700;">${w.n}</div>
+    <div style="font-size:11px;color:var(--text2);">📍 ${w.loc}</div>
+    <div class="winner-stat-grid">
+      <div class="winner-stat"><div class="ws-lbl">Profit</div><div class="ws-val">${w.profit}</div></div>
+      <div class="winner-stat"><div class="ws-lbl">Win Rate</div><div class="ws-val">${w.wr}</div></div>
+      <div class="winner-stat"><div class="ws-lbl">Trades</div><div class="ws-val">${w.trades}</div></div>
+      <div class="winner-stat"><div class="ws-lbl">Rank</div><div class="ws-val">#${w.rank}</div></div>
+    </div>
+  </div>`).join('');
+}
+function buildMktTickerBar(){
+  const el=$('mktTickerInner'); if(!el) return;
+  const coins=[
+    {sym:'BTC/USDT',px:PRICES.BTCUSDT,chg:CHANGES.BTCUSDT},
+    {sym:'ETH/USDT',px:PRICES.ETHUSDT,chg:CHANGES.ETHUSDT||1.2},
+    {sym:'BNB/USDT',px:PRICES.BNBUSDT,chg:CHANGES.BNBUSDT||-0.8},
+    {sym:'SOL/USDT',px:PRICES.SOLUSDT,chg:CHANGES.SOLUSDT||3.1},
+    {sym:'XRP/USDT',px:PRICES.XRPUSDT,chg:CHANGES.XRPUSDT||1.5},
+    {sym:'ADA/USDT',px:PRICES.ADAUSDT,chg:CHANGES.ADAUSDT||-0.3},
+  ];
+  const items=[...coins,...coins].map(c=>`<div class="mkt-item">
+    <span class="mkt-sym">${c.sym}</span>
+    <span class="mkt-px" style="color:${c.chg>=0?'var(--green)':'var(--red)'};">$${fmtPx(c.sym,c.px)}</span>
+    <span style="font-size:11px;color:${c.chg>=0?'var(--green)':'var(--red)'};">${c.chg>=0?'+':''}${c.chg?.toFixed(2)||'0.00'}%</span>
+  </div>`).join('');
+  el.innerHTML=items;
+}
+function buildDashMktTicker(){
+  const el=$('dMktTicker'); if(!el) return;
+  const coins=[
+    {sym:'BTC/USDT',px:PRICES.BTCUSDT,chg:CHANGES.BTCUSDT},
+    {sym:'ETH/USDT',px:PRICES.ETHUSDT,chg:CHANGES.ETHUSDT||1.2},
+    {sym:'SOL/USDT',px:PRICES.SOLUSDT,chg:CHANGES.SOLUSDT||3.1},
+    {sym:'BNB/USDT',px:PRICES.BNBUSDT,chg:CHANGES.BNBUSDT||-0.8},
+  ];
+  el.innerHTML=[...coins,...coins].map(c=>`<div class="mkt-item">
+    <span class="mkt-sym">${c.sym}</span>
+    <span class="mkt-px" style="color:${c.chg>=0?'var(--green)':'var(--red)'};">$${fmtPx(c.sym,c.px)}</span>
+    <span style="font-size:11px;color:${c.chg>=0?'var(--green)':'var(--red)'};">${c.chg>=0?'+':''}${c.chg?.toFixed(2)||'0.00'}%</span>
+  </div>`).join('');
+}
+
+// ── PRICE TICKER ──────────────────────────────────────────────
+setInterval(()=>{
+  Object.keys(PRICES).forEach(k=>{
+    PRICES[k]=parseFloat((PRICES[k]*(1+rnd(-0.002,0.002))).toFixed(k.includes('USDT')&&PRICES[k]<10?6:2));
+    CHANGES[k]=parseFloat((CHANGES[k]+rnd(-0.05,0.05)).toFixed(2));
+  });
+  if(document.querySelector('#L_trade.active')) updatePriceDisplay('tr');
+  if(document.querySelector('#L_dash.active')) updatePriceDisplay('dash');
+}, 2500);
+
+// ── SAVE INTERVAL ─────────────────────────────────────────────
+setInterval(()=>{ if(S.user) saveCurrentUser(); }, 15000);
+
+// ── INIT ──────────────────────────────────────────────────────
+detectFX();
+buildLiveTicker();
+buildTopWinners();
+buildMktTickerBar();
+
+// Admin session restore
+if(localStorage.getItem('cp_admin_session')==='true'){
+  AD.loggedIn=true;
+}
+</script>
+</body>
+</html>
